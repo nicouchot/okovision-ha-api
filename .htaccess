@@ -1,2 +1,17 @@
 ErrorDocument 401 /errors/401.php
 ErrorDocument 404 /errors/404.php
+
+# --- Sécurité : fichiers jamais publiés (nécessite le serveur dorsal Apache) ---
+Options -Indexes
+
+RewriteEngine On
+# Fichiers et dossiers cachés (.git, .claude, .gitignore…), sauf .well-known (certificats)
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+# Dossiers internes, jamais demandés par le navigateur
+RewriteRule ^(_logs|_tmp|_sql_archives|install|archives)(/|$) - [F,NC]
+RewriteRule (^|/)@eaDir(/|$) - [F,NC]
+
+# Fichiers sensibles où qu'ils soient ; PHP continue de les lire sur le disque
+<FilesMatch "(?i)(^config\.json.*|^composer\.(json|lock)|^version\.json|^INSTALL\.txt|\.(sql|log|csv|sh|md|conf|neon|bak|old|orig|swp)|~)$">
+    Require all denied
+</FilesMatch>

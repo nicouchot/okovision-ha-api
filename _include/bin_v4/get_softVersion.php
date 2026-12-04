@@ -7,6 +7,10 @@
 
 declare(strict_types=1);
 
+// Appel web direct : session ouverte exigee
+require __DIR__ . '/require_login.php';
+
+
 $ip   = isset($_GET['ip'])   ? (string) $_GET['ip']   : '';
 $port = isset($_GET['port']) ? (string) $_GET['port'] : '';
 $mdp  = isset($_GET['mdp'])  ? (string) $_GET['mdp']  : '';
