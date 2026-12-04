@@ -470,11 +470,15 @@ class okofen extends connectDb
         $nbCycle        = ($cycle->nbCycle === null)         ? 0 : (int)   $cycle->nbCycle;
         $consoKwh       = round($consoPellet * PCI_PELLET * (RENDEMENT_CHAUDIERE / 100), 2);
 
-        /* ── Cumulatifs (cumul du jour précédent + valeurs du jour) ── */
+        /* ── Cumulatifs — SUM de toutes les synthèses antérieures ─────────────
+         * On somme conso_kg/conso_kwh/nb_cycle plutôt que de chaîner cumul_kwh
+         * du dernier enregistrement connu. Un gap dans oko_resume_day (jour
+         * manquant) ou un cumul_* précédent erroné ne se propage plus. */
         $prevR = $this->query(
-            "SELECT IFNULL(cumul_kg, 0) AS c_kg, IFNULL(cumul_kwh, 0) AS c_kwh,
-                    IFNULL(cumul_cycle, 0) AS c_cycle
-             FROM oko_resume_day WHERE jour < '{$day}' ORDER BY jour DESC LIMIT 1"
+            "SELECT IFNULL(SUM(conso_kg),  0) AS c_kg,
+                    IFNULL(SUM(conso_kwh), 0) AS c_kwh,
+                    IFNULL(SUM(nb_cycle),  0) AS c_cycle
+             FROM oko_resume_day WHERE jour < '{$day}'"
         );
         $prev = ($prevR instanceof \mysqli_result) ? $prevR->fetch_object() : null;
 

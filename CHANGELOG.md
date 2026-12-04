@@ -2,6 +2,11 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.5.2 — 2026-12-04 — Fix cumul énergie : SUM au lieu du chaînage delta
+
+- **`_include/okofen.class.php` — `insertSyntheseDay()`** : calcul des cumulatifs `cumul_kg`, `cumul_kwh`, `cumul_cycle` refait par `SUM(conso_*)` sur toutes les synthèses antérieures au lieu de lire le `cumul_*` du dernier enregistrement (`ORDER BY jour DESC LIMIT 1`). Un gap dans `oko_resume_day` (jour manquant ou import raté) ou un cumul précédent erroné ne se propage plus à toutes les synthèses suivantes.
+- Correctif issu de la production : [`[v0.54.1]`](https://github.com/nicouchot/okovision-ha-api/commit/9d871c7).
+
 ## 2.5.1 — 2026-12-04 — Sécurité : fichiers sensibles et scripts bin_v4
 
 - **`.htaccess`** : interdit la lecture des fichiers cachés (`.git`, `.claude`…), de `_logs/`, `_tmp/`, `_sql_archives/`, `install/`, `archives/`, `config.json` et des fichiers `.sql`, `.log`, `.csv`, `.md`, etc. Nécessite Apache comme serveur dorsal (Nginx ignore `.htaccess`).
