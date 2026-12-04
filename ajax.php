@@ -34,10 +34,24 @@ function is_valid()
 // is_valid() (session SID) is sufficient as CSRF protection.
 if (is_valid()) {
     if (isset($_GET['type'], $_GET['action'])) {
-        /*
-        * TODO
-        * Ajotuer ici un control pour savoir si l'utilisateur en cours a le droit d'appeler les fonctions suivantes
-        */
+        // Le jeton sid est remis à tout visiteur : hors de cette liste, une session ouverte est exigée.
+        $publicActions = [
+            'admin' => ['login', 'logout', 'getSaisons'],
+            'rendu' => [
+                'getGraphe', 'getGrapheData', 'getIndicByDay', 'getIndicByMonth', 'getStockStatus',
+                'getAshtrayStatus', 'getHistoByMonth', 'getTotalSaison', 'getSyntheseSaison',
+                'getSyntheseSaisonTable', 'getAnnotationByDay',
+            ],
+        ];
+
+        if (!in_array($_GET['action'], $publicActions[$_GET['type']] ?? [], true) && !session::getInstance()->getVar('logged')) {
+            http_response_code(401);
+            header('Content-type: application/json; charset=utf-8');
+            echo '{"response": false,"error": "unauthorized"}';
+
+            return;
+        }
+
         switch ($_GET['type']) {
                 case 'admin':
                     $a = new administration();

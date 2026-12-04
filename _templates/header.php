@@ -20,6 +20,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <script type="text/javascript">
             var sessionToken = "<?php echo session::getInstance()->getVar('sid'); ?>";		
+            var isLogged = <?php echo session::getInstance()->getVar('logged') ? 'true' : 'false'; ?>;
    </script>
 	<!-- Bootstrap core CSS -->
     <link href="css/bootstrap.min.css" rel="stylesheet">

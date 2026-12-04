@@ -1,3 +1,12 @@
+v0.54.3 (2026-12-04)
+--------------------
+* ajax.php : une session ouverte est exigée pour toute action hors de la liste publique
+  (connexion, déconnexion, liste des saisons et lectures rendu.* de l'accueil et de
+  l'historique) ; réponse 401 sinon.
+* setup.php : répond 403 dès que config.php ou config.json existe. Valeurs saisies échappées
+  avant écriture dans config.php, nom de base validé, TOKEN généré par random_bytes().
+* js/index.js, _templates/header.php : vérification de mise à jour seulement si connecté.
+
 v0.54.2 (2026-12-04)
 --------------------
 * .htaccess : interdit la lecture des fichiers cachés (.git, .claude...), de _logs/, _tmp/,

@@ -414,3 +414,10 @@ max de `tc_ext_max` ; min de `tc_ext_min` sur tous les jours du mois.
 | `_include/rendu.class.php` | Modifié | kWh dans synthèses mensuelles et saisonnières |
 | `_templates/header.php` | Modifié | Favicon compatible installation en sous-dossier |
 | `install/install.sql` | Modifié | Schéma `oko_resume_day` complet |
+
+---
+
+## 11. Accès et installation (v0.54.3)
+
+- Hors consultation (accueil, historique), les actions de l'application exigent une session ouverte.
+- `setup.php` n'est utilisable que pour une première installation : il répond 403 si `config.php` ou `config.json` existe.
