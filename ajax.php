@@ -56,6 +56,24 @@ $routes = require __DIR__.'/_include/ajax_routes.php';
 $type = $_GET['type'];
 $action = $_GET['action'];
 
+// Le jeton sid est remis à tout visiteur : hors de cette liste, une session ouverte est exigée.
+$publicActions = [
+    'admin' => ['login', 'logout', 'getSaisons'],
+    'rendu' => [
+        'getGraphe', 'getGrapheData', 'getIndicByDay', 'getIndicByMonth', 'getStockStatus',
+        'getAshtrayStatus', 'getHistoByMonth', 'getTotalSaison', 'getSyntheseSaison',
+        'getSyntheseSaisonTable', 'getAnnotationByDay',
+    ],
+];
+
+if (!in_array($action, $publicActions[$type] ?? [], true) && !session::getInstance()->getVar('logged')) {
+    http_response_code(401);
+    header('Content-type: text/json; charset=utf-8');
+    echo '{"response": false,"error": "unauthorized"}';
+
+    return;
+}
+
 if (isset($routes[$type][$action]) && $routes[$type][$action] instanceof Closure) {
     $routes[$type][$action]();
 }

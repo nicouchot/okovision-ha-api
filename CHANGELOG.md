@@ -2,6 +2,12 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.6.0-alpha.1 — 2026-12-04 — Sécurité : contrôle d'accès
+
+- **`ajax.php`** : une session ouverte est exigée pour toute action hors de la liste publique (connexion, déconnexion, liste des saisons et lectures `rendu.*` de l'accueil et de l'historique) ; réponse 401 sinon. Toute nouvelle route est privée par défaut.
+- **`setup.php`** : répond 403 dès que `config.php` ou `config.json` existe. Valeurs saisies échappées avant écriture dans `config.php`, nom de base validé, `TOKEN` généré par `random_bytes()`.
+- **`js/index.js`, `_templates/header.php`** : la vérification de mise à jour n'est lancée que pour un utilisateur connecté.
+
 ## 2.5.2 — 2026-12-04 — Fix cumul énergie : SUM au lieu du chaînage delta
 
 - **`_include/okofen.class.php` — `insertSyntheseDay()`** : calcul des cumulatifs `cumul_kg`, `cumul_kwh`, `cumul_cycle` refait par `SUM(conso_*)` sur toutes les synthèses antérieures au lieu de lire le `cumul_*` du dernier enregistrement (`ORDER BY jour DESC LIMIT 1`). Un gap dans `oko_resume_day` (jour manquant ou import raté) ou un cumul précédent erroné ne se propage plus à toutes les synthèses suivantes.
