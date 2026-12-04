@@ -1,3 +1,13 @@
+v0.54.2 (2026-12-04)
+--------------------
+* .htaccess : interdit la lecture des fichiers cachés (.git, .claude...), de _logs/, _tmp/,
+  _sql_archives/, install/, archives/, config.json et des fichiers .sql, .log, .csv, .md, etc.
+  Nécessite Apache comme serveur dorsal (Nginx ignore .htaccess).
+* _include/bin_v4/require_login.php (nouveau) : un appel web direct exige une session ouverte
+  (401 sinon) ; les inclusions depuis cron.php et cron2.php ne sont pas concernées.
+* get_list_mail.php, download_csv.php, delete_mail.php, set_captor.php, get_captor_lim.php,
+  get_softVersion.php : protégés par ce contrôle (ils répondaient sans connexion).
+
 v0.54.0 (2026-04-09)
 --------------------
 * okofen.class.php : nouvelle méthode privée recalcStartCycleForDay($day) — recalcule

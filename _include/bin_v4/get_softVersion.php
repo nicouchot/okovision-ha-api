@@ -4,6 +4,10 @@
 * Auteur : skydarc
 * Utilisation commerciale interdite sans mon accord
 */
+
+// Appel web direct : session ouverte exigee
+require __DIR__ . '/require_login.php';
+
 	
 	$ip = $_GET['ip'];
 	$port = $_GET['port'];

@@ -5,6 +5,10 @@
 * Utilisation commerciale interdite sans mon accord
 */
 
+// Appel web direct : session ouverte exigee
+require __DIR__ . '/require_login.php';
+
+
 	$config = json_decode(file_get_contents("../../config.json"), true);
 	DEFINE('URL_MAIL',$config['url_mail']);
 	DEFINE('LOGIN_MAIL',$config['login_mail']); 
