@@ -377,6 +377,9 @@ $(document).ready(function() {
 
 
 	setTimeout(function() {
+		if (!isLogged) {
+			return;
+		}
 		loader = false;
 		$.api('GET', 'admin.checkUpdate').done(function(json) {
 

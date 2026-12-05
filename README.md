@@ -88,6 +88,11 @@ La v2.5.0 introduit le calcul énergétique (kWh) et le coût pellet (FIFO). Deu
 
 Le bouton « Recalculer l'historique » dans **adminParam** sert ensuite à rejouer ces calculs dérivés à la demande, notamment **après modification du PCI ou du rendement**.
 
+## Accès et installation (v2.6)
+
+- Hors consultation (accueil, historique), les actions de l'application exigent une session ouverte.
+- `setup.php` n'est utilisable que pour une première installation : il répond 403 si `config.php` ou `config.json` existe.
+
 ## Licence
 
 Utilisation commerciale interdite sans accord de l'auteur d'origine (Stawen Dronek).

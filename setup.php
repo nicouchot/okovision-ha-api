@@ -5,6 +5,14 @@
      * Auteurs : Stawen Dronek mod by skydarc for V2
      * Utilisation commerciale interdite sans mon accord.
      */
+
+    // L'installateur n'a pas d'authentification : il est fermé dès qu'une configuration existe.
+    if (file_exists(__DIR__.'/config.php') || file_exists(__DIR__.'/config.json')) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('OkoVision is already installed.');
+    }
+
     function is_ajax()
     {
         return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 'xmlhttprequest' == strtolower($_SERVER['HTTP_X_REQUESTED_WITH']);
@@ -30,6 +38,11 @@
 
     function makeInstallation($s)
     {
+        if (!preg_match('/^[A-Za-z0-9_$-]{1,64}$/D', (string) ($s['db_schema'] ?? ''))) {
+            http_response_code(400);
+            exit('Invalid database name.');
+        }
+
         if ($s['createDb']) {
             // create BDD
             $mysqli = new mysqli($s['db_adress'], $s['db_user'], $s['db_password']);
@@ -74,15 +87,17 @@
         // Make Config.php
         $configFile = file_get_contents('config_sample.php');
 
-        $configFile = str_replace('###_BDD_IP_###', $s['db_adress'], $configFile);
-        $configFile = str_replace('###_BDD_USER_###', $s['db_user'], $configFile);
-        $configFile = str_replace('###_BDD_PASS_###', $s['db_password'], $configFile);
-        $configFile = str_replace('###_BDD_SCHEMA_###', $s['db_schema'], $configFile);
+        // Valeurs insérées entre apostrophes dans du code PHP : échappement obligatoire.
+        $quote = static fn ($v): string => addcslashes((string) $v, "'\\");
 
-        $configFile = str_replace('###_CONTEXT_###', getcwd(), $configFile);
-
-        $configFile = str_replace('###_TOKEN_###', sha1(rand()), $configFile);
-        //$configFile = str_replace("###_TOKEN-API_###",sha1(rand()),$configFile);
+        $configFile = strtr($configFile, [
+            '###_BDD_IP_###'     => $quote($s['db_adress']),
+            '###_BDD_USER_###'   => $quote($s['db_user']),
+            '###_BDD_PASS_###'   => $quote($s['db_password']),
+            '###_BDD_SCHEMA_###' => $quote($s['db_schema']),
+            '###_CONTEXT_###'    => $quote(getcwd()),
+            '###_TOKEN_###'      => bin2hex(random_bytes(20)),
+        ]);
 
         file_put_contents('config.php', $configFile);
 

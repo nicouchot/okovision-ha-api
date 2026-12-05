@@ -17,6 +17,7 @@
     <title>OkoVision</title>
     <script type="text/javascript">
             var sessionToken = "<?php echo e(session::getInstance()->getVar('sid')); ?>";		
+            var isLogged = <?php echo session::getInstance()->getVar('logged') ? 'true' : 'false'; ?>;
    </script>
 	<!-- Bootstrap core CSS -->
     <link href="css/bootstrap.min.css" rel="stylesheet">
