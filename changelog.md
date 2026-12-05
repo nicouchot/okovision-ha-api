@@ -1,3 +1,9 @@
+v0.54.5 (2026-12-05)
+--------------------
+* _include/bin_v4 (delete_mail, download_csv, get_list_mail) : chemins déduits de l'emplacement
+  du script au lieu de /volume1/web/okovision, en préparation du déplacement vers
+  vhosts/okovision.ruemoll.com/www.
+
 v0.54.4 (2026-12-04)
 --------------------
 * Temps réel (rt_v4.php) : ajout de _include/bin_v4/test_boiler.php, jamais versionné car

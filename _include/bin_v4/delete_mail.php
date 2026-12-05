@@ -92,7 +92,7 @@ require __DIR__ . '/require_login.php';
 					$contents = $attachment['attachment'];
 					
 					if($name != "") {		
-						file_put_contents('/volume1/web/okovision/archives/'.$name, $contents);
+						file_put_contents(dirname(__DIR__, 2) . '/archives/'.$name, $contents);
 						
 						if( sizeof($listArray) == 1 ) {
 							imap_delete($imap_connection, $listArray[$id]);

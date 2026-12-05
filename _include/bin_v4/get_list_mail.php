@@ -17,7 +17,7 @@ require __DIR__ . '/require_login.php';
 	
 	error_reporting(0);
 	
-	$files = scandir('/volume1/web/okovision/_tmp/');
+	$files = scandir(dirname(__DIR__, 2) . '/_tmp/');
 	
 	$imap_connection = imap_open(URL_MAIL, LOGIN_MAIL, PASSWORD_MAIL) ;
 	

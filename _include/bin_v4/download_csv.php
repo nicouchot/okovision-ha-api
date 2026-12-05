@@ -82,7 +82,7 @@ require __DIR__ . '/require_login.php';
 					$contents = $attachment['attachment'];
 					
 					if($name != "") {		
-						file_put_contents('/volume1/web/okovision/_tmp/'.$name, $contents);
+						file_put_contents(dirname(__DIR__, 2) . '/_tmp/'.$name, $contents);
 						$id++;
 					}
 				}
