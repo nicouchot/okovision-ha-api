@@ -1,3 +1,10 @@
+v0.54.4 (2026-12-04)
+--------------------
+* Temps réel (rt_v4.php) : ajout de _include/bin_v4/test_boiler.php, jamais versionné car
+  exclu par la règle « test* » du .gitignore, désormais limitée à la racine. Session exigée,
+  délai maximal de 10 s.
+* js/rt_v4.js : message d'erreur si la chaudière ne répond pas, au lieu d'une attente sans fin.
+
 v0.54.3 (2026-12-04)
 --------------------
 * ajax.php : une session ouverte est exigée pour toute action hors de la liste publique
