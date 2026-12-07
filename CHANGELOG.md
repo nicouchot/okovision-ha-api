@@ -2,6 +2,14 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.6.0-alpha.2 — 2026-12-07 — Sécurité : scripts de maintenance et cron
+
+- **`migrate_v2.php`, `simu_upgrade.php`** : ligne de commande, ou appel web avec une session ouverte (401 sinon), via `_include/require_cli_or_login.php` (nouveau).
+- **`_upgrade.php`** : 403 si appelé directement (il n'est inclus que par `AutoUpdate` et `simu_upgrade`).
+- **`cron.php`** : un appel web doit porter l'en-tête `X-Cron-Token` égal à `CRON_TOKEN` de `config.php` (403 sinon, y compris si la constante est absente) ; la ligne de commande n'est pas concernée. Garde : `_include/require_cron_token.php` (nouveau).
+- **`config_sample.php`, `setup.php`** : nouvelle constante `CRON_TOKEN`, générée par `random_bytes()` à l'installation.
+- **Mise à jour d'une install existante** : ajouter `CRON_TOKEN` à `config.php` et passer l'en-tête dans la tâche planifiée (voir README), sinon le cron est refusé.
+
 ## 2.6.0-alpha.1 — 2026-12-04 — Sécurité : contrôle d'accès
 
 - **`ajax.php`** : une session ouverte est exigée pour toute action hors de la liste publique (connexion, déconnexion, liste des saisons et lectures `rendu.*` de l'accueil et de l'historique) ; réponse 401 sinon. Toute nouvelle route est privée par défaut.

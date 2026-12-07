@@ -92,6 +92,8 @@ Le bouton « Recalculer l'historique » dans **adminParam** sert ensuite à rejo
 
 - Hors consultation (accueil, historique), les actions de l'application exigent une session ouverte.
 - `setup.php` n'est utilisable que pour une première installation : il répond 403 si `config.php` ou `config.json` existe.
+- `migrate_v2.php` et `simu_upgrade.php` : ligne de commande, ou navigateur avec une session ouverte.
+- `cron.php` : en appel web, il exige l'en-tête `X-Cron-Token` égal à `CRON_TOKEN` (défini dans `config.php`, généré par `setup.php`). Sur une install existante, ajouter à `config.php` : `DEFINE('CRON_TOKEN', '<valeur aléatoire>');`, puis lancer la tâche planifiée ainsi : `curl -H "X-Cron-Token: <valeur>" "https://<host>/cron.php"`. En ligne de commande (`php cron.php`), aucun jeton n'est requis.
 
 ## Licence
 

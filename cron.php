@@ -6,6 +6,7 @@
 */
 
 include_once __DIR__.'/config.php';
+require_once __DIR__.'/_include/require_cron_token.php';
 
 $oko = new okofen();
 $log = new logger();

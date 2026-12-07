@@ -97,6 +97,7 @@
             '###_BDD_SCHEMA_###' => $quote($s['db_schema']),
             '###_CONTEXT_###'    => $quote(getcwd()),
             '###_TOKEN_###'      => bin2hex(random_bytes(20)),
+            '###_CRON_TOKEN_###' => bin2hex(random_bytes(20)),
         ]);
 
         file_put_contents('config.php', $configFile);
