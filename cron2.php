@@ -6,6 +6,7 @@
 */
 
 include_once __DIR__.'/config.php';
+require_once __DIR__.'/_include/require_cron_token.php';
 
 
 // Import du fichier csv de la veille depuis mail vers _tmp

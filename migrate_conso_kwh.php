@@ -1,13 +1,14 @@
 <?php
 /*
  * Migration : ajout de la colonne conso_kwh dans oko_resume_day
- * Lancer une seule fois depuis un navigateur ou en CLI :
+ * Lancer une seule fois en CLI, ou depuis un navigateur avec une session ouverte :
  *   php install/migrate_conso_kwh.php
  *
  * La valeur est calculée ainsi :
  *   conso_kwh = conso_kg × PCI_PELLET × (RENDEMENT_CHAUDIERE / 100)
  */
 
+require_once __DIR__ . '/_include/require_cli_or_login.php';
 include_once __DIR__ . '/config.php';
 
 $db = new mysqli(BDD_IP, BDD_USER, BDD_PASS, BDD_SCHEMA);
