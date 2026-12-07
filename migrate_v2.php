@@ -8,9 +8,11 @@ declare(strict_types=1);
  *   conso_kwh, cumul_kg, cumul_kwh, cumul_cycle, prix_kg, prix_kwh
  *
  * Idempotent : les colonnes existantes sont ignorées silencieusement.
- * À lancer une seule fois depuis le navigateur ou en CLI après mise à jour.
+ * À lancer une seule fois après mise à jour, en CLI ou depuis le navigateur
+ * avec une session ouverte (401 sinon).
  */
 
+require_once __DIR__ . '/_include/require_cli_or_login.php';
 include_once __DIR__ . '/config.php';
 
 $db = new mysqli(BDD_IP, BDD_USER, BDD_PASS, BDD_SCHEMA);
