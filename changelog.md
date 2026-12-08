@@ -1,3 +1,16 @@
+v0.54.6 (2026-12-07)
+--------------------
+* Sécurité : scripts de maintenance et cron.
+  - migrate_v2.php, migrate_conso_kwh.php, simu_upgrade.php : ligne de commande, ou appel web
+    avec une session ouverte (401 sinon), via _include/require_cli_or_login.php (nouveau).
+  - _upgrade.php : 403 si appelé directement (inclus seulement par AutoUpdate et simu_upgrade).
+  - cron.php, cron2.php : un appel web doit porter l'en-tête X-Cron-Token égal à CRON_TOKEN de
+    config.php (403 sinon, y compris si la constante est absente) ; la ligne de commande n'est
+    pas concernée. Garde : _include/require_cron_token.php (nouveau).
+  - config_sample.php, setup.php : nouvelle constante CRON_TOKEN, générée à l'installation.
+  - Mise à jour d'une install existante : ajouter CRON_TOKEN à config.php et passer l'en-tête
+    dans la tâche planifiée (voir README, section 11), sinon le cron est refusé.
+
 v0.54.5 (2026-12-05)
 --------------------
 * _include/bin_v4 (delete_mail, download_csv, get_list_mail) : chemins déduits de l'emplacement

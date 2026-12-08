@@ -20,6 +20,7 @@
  *   https://okovision.ruemoll.com/migrate_v2.php
  */
 
+require_once __DIR__ . '/_include/require_cli_or_login.php';
 include_once __DIR__ . '/config.php';
 
 $db = new mysqli(BDD_IP, BDD_USER, BDD_PASS, BDD_SCHEMA);

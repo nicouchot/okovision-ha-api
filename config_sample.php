@@ -84,5 +84,7 @@ DEFINE('CSV_SEPARATEUR',';');
 DEFINE('BDD_DECIMAL','.');
 //UNIQUE TOKEN ID
 DEFINE('TOKEN','###_TOKEN_###');
+//TOKEN du cron : en-tête X-Cron-Token exigé par cron.php et cron2.php en appel web
+DEFINE('CRON_TOKEN','###_CRON_TOKEN_###');
 //NEWPARAMUPDATE
 ?>
