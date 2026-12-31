@@ -68,7 +68,7 @@ Rapatriement des apports V4 du fork [skydarc/okovision_v2](https://github.com/sk
 
 La v2.5.0 introduit le calcul énergétique (kWh) et le coût pellet (FIFO). Deux étapes manuelles sont **obligatoires** sur toute install antérieure, sinon la page **histo** reste vide et le bouton « Recalculer l'historique » d'**adminParam** renvoie « Erreur lors du recalcul » :
 
-1. **Compléter `config.php`** avec les deux constantes ajoutées en v2.5.0 (cf. `config_sample.php`), juste après le bloc silo / cendrier :
+1. **Compléter `config.php`** avec les deux constantes ajoutées en v2.5.0 (historique : ces constantes figurent désormais dans `config.php`, versionné), juste après le bloc silo / cendrier :
 
    ```php
    // Calcul énergétique pellet
@@ -94,6 +94,20 @@ Le bouton « Recalculer l'historique » dans **adminParam** sert ensuite à rejo
 - `setup.php` n'est utilisable que pour une première installation : il répond 403 si `config.php` ou `config.json` existe.
 - `migrate_v2.php` et `simu_upgrade.php` : ligne de commande, ou navigateur avec une session ouverte.
 - `cron.php` : en appel web, il exige l'en-tête `X-Cron-Token` égal à `CRON_TOKEN` (défini dans `config.php`, généré par `setup.php`). Sur une install existante, ajouter à `config.php` : `DEFINE('CRON_TOKEN', '<valeur aléatoire>');`, puis lancer la tâche planifiée ainsi : `curl -H "X-Cron-Token: <valeur>" "https://<host>/cron.php"`. En ligne de commande (`php cron.php`), aucun jeton n'est requis.
+
+## Configuration hors du dossier web (v2.7)
+
+La configuration n'est plus dans le dossier web :
+
+```
+<hôte>/config/     secrets.php (base, jetons, FTP), config.json (chaudière, mail, réglages)
+<hôte>/www/        dépôt Git, racine web ; config.php est versionné et sans secret
+```
+
+- **Nouvelle installation** : `setup.php` crée le dossier `config/` à côté de `www/`.
+- **Installation existante** : avant de mettre à jour le code, renommer `www/config.php` en `www/config.php.legacy`, mettre à jour, puis lancer une fois `migrate_config.php` (CLI, ou navigateur avec une session ouverte). Il copie les secrets et `config.json` vers `config/` sans rien supprimer ; supprimer les anciens fichiers après vérification.
+- **Serveur** : le dossier `config/` doit être lisible par PHP (`open_basedir` du profil PHP) ; `config.json` doit y être modifiable (enregistrement des paramètres).
+- L'emplacement peut être remplacé par la variable d'environnement `OKO_CONFIG_DIR`.
 
 ## Licence
 

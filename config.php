@@ -5,22 +5,25 @@
 * Utilisation commerciale interdite sans mon accord
 ******************************************************/
 
-if (!file_exists("config.json")) {
+// Configuration : voir _include/chemins.php. Les secrets (base de données, jetons,
+// FTP) sont dans secrets.php, hors du dossier web et hors Git.
+require_once __DIR__.'/_include/chemins.php';
+
+if (!oko_installed()) {
    header("Location: setup.php");
    exit;
 }
 
-require '_include/autoloader.class.php'; 
-Autoloader::register(); 
+require OKO_CONFIG_DIR.'/secrets.php';
+require __DIR__.'/_include/autoloader.class.php';
+Autoloader::register();
 
-$config = json_decode(file_get_contents("config.json"), true);
+$config = oko_read_config();
 
 /* You can Touch */
 
 //affiche les lignes de debug dans les logs
-DEFINE('DEBUG', false); //default -> false 
 //affiches les lignes de debug dans l'html
-DEFINE('VIEW_DEBUG', false); //default -> false
 
 //ADRESS WEB de la Chaudiere
 // exemple : 192.168.0.23
@@ -32,11 +35,6 @@ DEFINE('PASSWORD_JSON',$config['password_json']);
 DEFINE('URL_MAIL',$config['url_mail']);
 DEFINE('LOGIN_MAIL',$config['login_mail']);
 DEFINE('PASSWORD_MAIL',$config['password_mail']);
-//BDD
-DEFINE('BDD_IP','###_BDD_IP_###'); //default -> localhost
-DEFINE('BDD_USER','###_BDD_USER_###');
-DEFINE('BDD_PASS','###_BDD_PASS_###');
-DEFINE('BDD_SCHEMA','###_BDD_SCHEMA_###'); //default -> okovision
 
 
 
@@ -51,10 +49,6 @@ DEFINE('SURFACE_HOUSE', $config['surface_maison']); //default -> 150  //json
 * OPTIONNEL -> ceci peut etre laissé avec les valeurs par defaut
 */
 //CONNEXION SERVER DISTANT pour consultation exterieur (optionnel) utile si SEND_TO_WEB est à true
-DEFINE('FTP_SERVEUR', '###_FTP_SERVEUR_###'); 
-DEFINE('FTP_USER', '###_FTP_USER_###'); 
-DEFINE('FTP_PASS', '###_FTP_PASS_###');
-DEFINE('REP_DEPOT', '###_FTP_DEPOT_###');
 // Activation/Desctivation de la recuperation du fichier sur la chaudiere
 DEFINE('GET_CHAUDIERE_DATA_BY_IP', (int)($config['get_data_from_chaudiere'] ?? 0)); // 0 = USB, 1 = IP (CSV HTML), 2 = IP via JSON (firmware v4.00b)
 // Activation/Desctivation du transfert du fichier de la chaudiere vers une autre serveur en + de celui hebergeant l'application.
@@ -71,7 +65,7 @@ DEFINE('RENDEMENT_CHAUDIERE', !empty($config['rendement'])  ? (float)$config['re
 	DONT'T TOUCH
 ****/
 //Parametres globaux
-DEFINE('CONTEXT', '###_CONTEXT_###' );
+DEFINE('CONTEXT', OKO_ROOT);
 date_default_timezone_set((isset($config['timezone']))?$config['timezone']:'Europe/Paris');
 
 //configuration fichier d'echange
@@ -86,8 +80,6 @@ DEFINE('CSV_DECIMAL',',');
 DEFINE('CSV_SEPARATEUR',';');
 DEFINE('BDD_DECIMAL','.');
 //UNIQUE TOKEN ID
-DEFINE('TOKEN','###_TOKEN_###');
 //TOKEN du cron : en-tête X-Cron-Token exigé par cron.php en appel web
-DEFINE('CRON_TOKEN','###_CRON_TOKEN_###');
 //NEWPARAMUPDATE
 ?>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
 * Projet : Okovision - Supervision chaudiere OeKofen
-* Gestion des paramètres généraux (ping, config.json).
+* Gestion des paramètres généraux (ping, config.json du dossier config).
 * Extrait de administration.class.php — Phase 5 sous-commit 5.3.
 */
 class AdminParam extends connectDb
@@ -75,7 +75,11 @@ class AdminParam extends connectDb
         $r             = [];
         $r['response'] = true;
 
-        $ok = file_put_contents(CONTEXT.'/config.json', json_encode($param));
+        $target = OKO_CONFIG_DIR.'/config.json';
+        $tmp    = $target.'.tmp';
+        $ok     = false !== file_put_contents($tmp, json_encode($param), LOCK_EX)
+            && chmod($tmp, 0640)
+            && rename($tmp, $target);
 
         if (!$ok) {
             $r['response'] = false;

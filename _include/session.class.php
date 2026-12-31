@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/chemins.php';
+
 class session extends connectDb
 {
     private string $lang = 'en';
@@ -16,7 +18,7 @@ class session extends connectDb
             $this->setVar('sid', bin2hex(random_bytes(16)));
         }
 
-        $cf = json_decode(file_get_contents('config.json'), true);
+        $cf = oko_read_config();
 
         $this->setLang(isset($cf['lang']) ? $cf['lang'] : 'en');
         $this->dico = $this->getDictionnary($this->getLang());

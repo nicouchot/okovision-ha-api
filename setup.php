@@ -7,7 +7,10 @@
      */
 
     // L'installateur n'a pas d'authentification : il est fermé dès qu'une configuration existe.
-    if (file_exists(__DIR__.'/config.php') || file_exists(__DIR__.'/config.json')) {
+    require_once __DIR__.'/_include/chemins.php';
+
+    // Installation d'avant la v2.7 : config.json encore dans le dossier web.
+    if (oko_installed() || file_exists(__DIR__.'/config.json')) {
         http_response_code(403);
         header('Content-Type: text/plain; charset=utf-8');
         exit('OkoVision is already installed.');
@@ -84,8 +87,14 @@
 
         $mysqli->close();
 
-        // Make Config.php
-        $configFile = file_get_contents('config_sample.php');
+        // Dossier de configuration, hors du dossier web
+        if (!is_dir(OKO_CONFIG_DIR) && !mkdir(OKO_CONFIG_DIR, 0750, true)) {
+            http_response_code(500);
+            exit('Cannot create the configuration directory.');
+        }
+
+        // Make secrets.php
+        $configFile = file_get_contents('config_sample/secrets.sample.php');
 
         // Valeurs insérées entre apostrophes dans du code PHP : échappement obligatoire.
         $quote = static fn ($v): string => addcslashes((string) $v, "'\\");
@@ -95,12 +104,12 @@
             '###_BDD_USER_###'   => $quote($s['db_user']),
             '###_BDD_PASS_###'   => $quote($s['db_password']),
             '###_BDD_SCHEMA_###' => $quote($s['db_schema']),
-            '###_CONTEXT_###'    => $quote(getcwd()),
             '###_TOKEN_###'      => bin2hex(random_bytes(20)),
             '###_CRON_TOKEN_###' => bin2hex(random_bytes(20)),
         ]);
 
-        file_put_contents('config.php', $configFile);
+        file_put_contents(OKO_CONFIG_DIR.'/secrets.php', $configFile);
+        chmod(OKO_CONFIG_DIR.'/secrets.php', 0640);
 
         // Make config.json
         $param = [
@@ -121,7 +130,8 @@
             'lang' => 'en',
         ];
 
-        file_put_contents('config.json', json_encode($param));
+        file_put_contents(OKO_CONFIG_DIR.'/config.json', json_encode($param));
+        chmod(OKO_CONFIG_DIR.'/config.json', 0640);
     }
 
     if (is_ajax()) {

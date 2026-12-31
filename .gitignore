@@ -43,7 +43,6 @@ composer.lock
 # Custom Project file #
 #######################
 *.csv
-config.php
 config.json
 *@eaDir
 @eaDir/

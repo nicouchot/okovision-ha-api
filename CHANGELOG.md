@@ -2,6 +2,17 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.1 — 2026-12-31 — Configuration hors du dossier web
+
+- **`_include/chemins.php`** (nouveau) : `OKO_ROOT`, `OKO_CONFIG_DIR` (dossier `config/` frère de `www/`, surchargeable par `OKO_CONFIG_DIR`), `oko_installed()`, `oko_read_config()`.
+- **`config.php`** : désormais versionné et sans secret ; charge `secrets.php` et `config.json` depuis `config/`. `CONTEXT` = `OKO_ROOT` (plus de chemin en dur). Retiré du `.gitignore`.
+- **`config_sample/secrets.sample.php`** (remplace `config_sample.php`) : modèle des secrets (base, `TOKEN`, `CRON_TOKEN`, FTP, indicateurs de debug).
+- **`setup.php`** : écrit `secrets.php` et `config.json` dans `config/` (droits 0640) ; répond 403 si l'application est installée ou si un ancien `config.json` est dans le dossier web.
+- **`_include/session.class.php`, `AdminParam.class.php`, `bin_v4/{get_captor_lim,set_captor,test_boiler}.php`** : lecture et écriture de `config.json` dans `config/` (écriture atomique).
+- **`index.php`, `about.php`, `rt.php`, `rt_v4.php`** : test d'installation via `oko_installed()`.
+- **`migrate_config.php`** (nouveau) : reprise d'une installation existante vers `config/`, sans suppression ni écrasement.
+- Mise à jour d'une install existante : voir README, « Configuration hors du dossier web (v2.7) ».
+
 ## 2.6.0-alpha.2 — 2026-12-07 — Sécurité : scripts de maintenance et cron
 
 - **`migrate_v2.php`, `simu_upgrade.php`** : ligne de commande, ou appel web avec une session ouverte (401 sinon), via `_include/require_cli_or_login.php` (nouveau).

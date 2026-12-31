@@ -5,7 +5,9 @@
 * Utilisation commerciale interdite sans mon accord
 */
 
-if (!file_exists('config.php')) {
+require_once __DIR__.'/_include/chemins.php';
+
+if (!oko_installed()) {
     header('Location: setup.php');
 } else {
     include_once 'config.php';

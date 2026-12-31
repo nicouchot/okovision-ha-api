@@ -9,7 +9,8 @@
 require __DIR__ . '/require_login.php';
 
 
-	$config = json_decode(file_get_contents("../../config.json"), true);
+	require_once __DIR__ . '/../chemins.php';
+	$config = oko_read_config();
 	DEFINE('CHAUDIERE',$config['chaudiere']); 
 	DEFINE('PORT_JSON',$config['port_json']); 
 	DEFINE('PASSWORD_JSON',$config['password_json']);
