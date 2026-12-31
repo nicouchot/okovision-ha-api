@@ -2,6 +2,16 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.4 — 2026-12-31 — Mots de passe et sessions (E4)
+
+- **Mots de passe hachés** (`AdminAuth`) : `password_hash` (argon2id si disponible, sinon bcrypt). Les anciens comptes sha1 sont reconnus et **recalculés automatiquement à la première connexion réussie** ; comparaison en temps constant ; un identifiant inconnu coûte le même temps de calcul qu'un identifiant valide.
+- **Verrouillage temporaire** : 5 échecs en 15 minutes pour un même identifiant depuis une même adresse IP → connexion refusée (« bloquée 15 minutes », jamais définitif). Table `oko_login_attempt` créée par **`migrate_v3.php`** (idempotent, CLI ou session ouverte) ; tant qu'elle n'existe pas, pas de verrouillage mais la connexion fonctionne.
+- **Mot de passe d'installation** (celui de `install/install.sql`, public) : si l'administrateur s'en sert, la connexion aboutit mais `ajax.php` refuse toute action sauf `changePassword` et `logout` (403) jusqu'au changement ; la fenêtre de changement s'ouvre automatiquement.
+- **Nouveau mot de passe** : 8 caractères minimum et différent du mot de passe d'installation.
+- **Sessions** : identifiant régénéré à la connexion et à la déconnexion ; cookie `Secure` (HTTPS), `HttpOnly`, `SameSite=Lax`.
+- Textes FR/EN : `passWeak`, `accountLocked`, `passMustChange`.
+- **À faire une fois par environnement** : ouvrir `migrate_v3.php` connecté (fait sur le dev).
+
 ## 2.7.0-alpha.3 — 2026-12-31 — Requêtes préparées (E5)
 
 - **`connectDb`** : `query()` est réservé aux requêtes statiques ; nouveaux `col()` (identifiant `col_N`, entier positif validé) et `num()` (littéral numérique sûr). `realEscapeString()`, `multi_query()` et `flush_multi_queries()` supprimés.

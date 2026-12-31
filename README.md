@@ -119,6 +119,12 @@ Tous les secrets sont dans `config/` (`secrets.php`, `config.json`). Pour les re
 2. **Compte admin** : Paramètres, changer le mot de passe.
 3. **Chaudière (mot de passe JSON) et boîte mail** : à changer d'abord chez la chaudière ou le fournisseur, puis dans Paramètres. Ces deux secrets sont communs à toutes les instances qui parlent à la même chaudière ou à la même boîte : les renouveler partout en même temps, sinon l'import s'arrête sur les instances oubliées.
 
+## Mots de passe et connexion (v2.7)
+
+- Les mots de passe sont hachés (`password_hash`) ; un ancien compte sha1 est converti à sa première connexion réussie.
+- Après 5 échecs en 15 minutes (même identifiant, même adresse IP), la connexion est bloquée 15 minutes. Cette protection demande la table `oko_login_attempt` : ouvrir une fois `migrate_v3.php` en étant connecté (ou `php migrate_v3.php`).
+- Si l'administrateur utilise encore le mot de passe d'installation, la fenêtre de changement s'ouvre à la connexion et rien d'autre n'est autorisé avant le changement (8 caractères minimum).
+
 ## Licence
 
 Utilisation commerciale interdite sans accord de l'auteur d'origine (Stawen Dronek).

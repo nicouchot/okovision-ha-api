@@ -74,6 +74,15 @@ if (!in_array($action, $publicActions[$type] ?? [], true) && !session::getInstan
     return;
 }
 
+// Mot de passe d'installation encore en place : seul le changement de mot de passe (et la sortie) est permis.
+if (session::getInstance()->getVar('mustChangePass') && !in_array($action, ['changePassword', 'logout'], true)) {
+    http_response_code(403);
+    header('Content-type: text/json; charset=utf-8');
+    echo '{"response": false,"error": "password_change_required"}';
+
+    return;
+}
+
 if (isset($routes[$type][$action]) && $routes[$type][$action] instanceof Closure) {
     $routes[$type][$action]();
 }

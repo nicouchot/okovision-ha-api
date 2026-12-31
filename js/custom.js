@@ -139,7 +139,13 @@ $(document).ready(function() {
 						
 				if(!json.response){
 					e.preventDefault();
-					$.growlErreur(lang.error.userPassIncorrect);
+					$.growlErreur(json.locked ? lang.error.accountLocked : lang.error.userPassIncorrect);
+				} else if(json.mustChange){
+					// mot de passe d'installation : changement imposé avant toute autre action
+					e.preventDefault();
+					$('#login-modal').modal('hide');
+					$('#password-modal').modal('show');
+					$.growlErreur(lang.error.passMustChange);
 				}
 			});
 		}
@@ -169,7 +175,7 @@ $(document).ready(function() {
 							
 					if(!json.response){
 						e.preventDefault();
-						$.growlErreur(lang.error.passNotChanged);
+						$.growlErreur(json.reason === 'weak' ? lang.error.passWeak : lang.error.passNotChanged);
 					}
 				});
 			}else{
