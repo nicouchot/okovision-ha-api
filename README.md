@@ -109,6 +109,16 @@ La configuration n'est plus dans le dossier web :
 - **Serveur** : le dossier `config/` doit être lisible par PHP (`open_basedir` du profil PHP) ; `config.json` doit y être modifiable (enregistrement des paramètres).
 - L'emplacement peut être remplacé par la variable d'environnement `OKO_CONFIG_DIR`.
 
+## Renouveler les secrets (v2.7)
+
+Tous les secrets sont dans `config/` (`secrets.php`, `config.json`). Pour les renouveler :
+
+1. **`TOKEN`, `CRON_TOKEN`, mot de passe de la base** : `rotate_secrets.php` (CLI : `php rotate_secrets.php [token] [cron] [db] [show]` ; navigateur avec une session ouverte : `rotate_secrets.php?what=token,cron,db`). Il réécrit `secrets.php` et change le mot de passe de l'utilisateur de la base pour son propre compte (la politique de mots de passe de MariaDB est respectée). Les valeurs ne sont affichées qu'avec `show`.
+   - Mettre à jour dans la foulée l'en-tête `X-Cron-Token` de la tâche planifiée.
+   - L'intégration Home Assistant utilise les 12 premiers caractères du `TOKEN`.
+2. **Compte admin** : Paramètres, changer le mot de passe.
+3. **Chaudière (mot de passe JSON) et boîte mail** : à changer d'abord chez la chaudière ou le fournisseur, puis dans Paramètres. Ces deux secrets sont communs à toutes les instances qui parlent à la même chaudière ou à la même boîte : les renouveler partout en même temps, sinon l'import s'arrête sur les instances oubliées.
+
 ## Licence
 
 Utilisation commerciale interdite sans accord de l'auteur d'origine (Stawen Dronek).

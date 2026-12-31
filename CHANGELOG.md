@@ -2,6 +2,12 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.2 — 2026-12-31 — Renouvellement des secrets
+
+- **`rotate_secrets.php`** (nouveau, CLI ou session ouverte) : renouvelle `TOKEN`, `CRON_TOKEN` et le mot de passe de l'utilisateur de la base (`SET PASSWORD`, conforme à la politique de mots de passe du serveur) dans `config/secrets.php`, en écriture atomique. Si la base refuse, rien n'est modifié ; si le remplacement du fichier échoue, l'ancien mot de passe est rétabli. Les valeurs ne sont jamais affichées sans l'option `show`.
+- **README** : section « Renouveler les secrets » (consommateurs à mettre à jour, secrets partagés chaudière et mail).
+- Environnement de dev : `TOKEN`, `CRON_TOKEN` et mot de passe de la base renouvelés.
+
 ## 2.7.0-alpha.1 — 2026-12-31 — Configuration hors du dossier web
 
 - **`_include/chemins.php`** (nouveau) : `OKO_ROOT`, `OKO_CONFIG_DIR` (dossier `config/` frère de `www/`, surchargeable par `OKO_CONFIG_DIR`), `oko_installed()`, `oko_read_config()`.
