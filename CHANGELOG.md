@@ -11,6 +11,7 @@
 - **`_include/session.class.php`, `AdminParam.class.php`, `bin_v4/{get_captor_lim,set_captor,test_boiler}.php`** : lecture et écriture de `config.json` dans `config/` (écriture atomique).
 - **`index.php`, `about.php`, `rt.php`, `rt_v4.php`** : test d'installation via `oko_installed()`.
 - **`migrate_config.php`** (nouveau) : reprise d'une installation existante vers `config/`, sans suppression ni écrasement.
+- **`.htaccess`** : refuse aussi `config.php.*` (`config.php.legacy`, copies de sauvegarde), jamais servis.
 - Mise à jour d'une install existante : voir README, « Configuration hors du dossier web (v2.7) ».
 
 ## 2.6.0-alpha.2 — 2026-12-07 — Sécurité : scripts de maintenance et cron

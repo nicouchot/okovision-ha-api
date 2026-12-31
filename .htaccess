@@ -12,6 +12,6 @@ RewriteRule ^(_logs|_tmp|_sql_archives|install|archives)(/|$) - [F,NC]
 RewriteRule (^|/)@eaDir(/|$) - [F,NC]
 
 # Fichiers sensibles où qu'ils soient ; PHP continue de les lire sur le disque
-<FilesMatch "(?i)(^config\.json.*|^composer\.(json|lock)|^version\.json|^INSTALL\.txt|\.(sql|log|csv|sh|md|conf|neon|bak|old|orig|swp)|~)$">
+<FilesMatch "(?i)(^config\.json.*|^config\.php\..+|^composer\.(json|lock)|^version\.json|^INSTALL\.txt|\.(sql|log|csv|sh|md|conf|neon|bak|old|orig|swp)|~)$">
     Require all denied
 </FilesMatch>
