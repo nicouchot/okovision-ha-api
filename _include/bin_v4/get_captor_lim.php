@@ -15,7 +15,13 @@ require __DIR__ . '/require_login.php';
 	DEFINE('PORT_JSON',$config['port_json']); 
 	DEFINE('PASSWORD_JSON',$config['password_json']);
 
-	$id = explode(".", $_GET['id']);
+	$rawId = (string) ($_GET['id'] ?? '');
+	if (!preg_match('/^[A-Za-z0-9_.\[\]-]{1,64}$/D', $rawId)) {
+		http_response_code(400);
+		echo 'invalid';
+		exit;
+	}
+	$id = explode(".", $rawId);
 	$system = $id[0];
 	$captor = $id[1];
 

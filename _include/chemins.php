@@ -33,3 +33,12 @@ if (!function_exists('oko_installed')) {
         return is_array($cf) ? $cf : [];
     }
 }
+
+/*
+ * HSTS : en HTTPS, le navigateur n'utilisera plus que HTTPS pour ce site (6 mois).
+ * Ni sous-domaines ni preload : le domaine héberge d'autres sites.
+ */
+if (PHP_SAPI !== 'cli' && !headers_sent()
+    && ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')) {
+    header('Strict-Transport-Security: max-age=15552000');
+}

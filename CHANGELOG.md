@@ -2,6 +2,17 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.5 — 2026-12-31 — Requêtes, erreurs et mise à jour (phase 4 : M1–M4, M7, M8)
+
+- **M1 – CSRF** : nouveau `_include/csrf.php`. Le jeton de session (`sessionToken`, remis par `header.php`) voyage dans l'en-tête `X-CSRF-Token` (posé par `$.ajaxSetup` dans `custom.js`) et n'est **plus dans l'URL** (`ajax.php?sid=` supprimé, y compris pour l'envoi USB). Exigé par `ajax.php`, par tous les scripts `bin_v4/` et par `mail::requireLoggedSession()`. `set_captor.php`, `delete_mail.php`, `download_csv.php` et `get_softVersion.php` n'acceptent plus que **POST** (405 sinon) ; les appels JS (`rt_v4.js`, `amImpMail.js`, `adminParam.js`) suivent.
+- **M2** : le mot de passe JSON de la chaudière passe dans le corps de la requête (plus dans l'URL, donc plus dans les journaux d'accès).
+- **M3** : `get_softVersion.php` ne joint qu'une adresse IPv4 **privée** (refus des adresses publiques, loopback, link-local), port numérique, mot de passe sans caractère d'URL. `set_captor.php` et `get_captor_lim.php` valident l'identifiant de capteur (liste de caractères stricte) et la valeur (numérique) avant de construire l'URL de la chaudière.
+- **M4** : `ajax.php` ne renvoie plus message/fichier/ligne ; réponse `{"response":false,"error":"server_error","errorId":"xxxxxxxx"}` et détail dans le journal PHP sous le même identifiant.
+- **M7** : **mise à jour automatique supprimée** (`AutoUpdate.class.php`, `_upgrade.php`, `simu_upgrade.php`, route `makeUpdate`, bouton « Installer ») : elle téléchargeait et exécutait du code depuis un serveur tiers en HTTP. `AdminUpdate::checkUpdate` interroge désormais en lecture seule la dernière release GitHub du dépôt ; la page « À propos » affiche son texte sans HTML. L'envoi du token et de l'adresse du site à `api.okovision.dronek.com` est supprimé. Tant qu'aucune release n'existe, le message « communication impossible » s'affiche. Mise à jour = `git pull`.
+- **M8** : en-tête `Strict-Transport-Security: max-age=15552000` en HTTPS (`chemins.php`), sans sous-domaines ni preload. La redirection HTTP → HTTPS reste à configurer dans DSM.
+- **Cache** : `asset()` ajoute `?v=<date du fichier>` aux scripts locaux, pour qu'un navigateur ne garde pas un ancien JS après mise à jour.
+- **Connu, non traité ici** : le repli par mail de `cron.php` (inclusion de `get_list_mail.php`) est inopérant depuis la protection par session ; il est repris avec le remplacement d'`ext/imap` (phase 6).
+
 ## 2.7.0-alpha.4 — 2026-12-31 — Mots de passe et sessions (E4)
 
 - **Mots de passe hachés** (`AdminAuth`) : `password_hash` (argon2id si disponible, sinon bcrypt). Les anciens comptes sha1 sont reconnus et **recalculés automatiquement à la première connexion réussie** ; comparaison en temps constant ; un identifiant inconnu coûte le même temps de calcul qu'un identifiant valide.

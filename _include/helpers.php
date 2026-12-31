@@ -8,6 +8,17 @@ declare(strict_types=1);
 */
 
 /**
+ * URL d'une ressource locale avec sa date de modification : le navigateur recharge
+ * le fichier dès qu'il change (pas de JS périmé après une mise à jour).
+ */
+function asset(string $path): string
+{
+    $file = dirname(__DIR__).'/'.$path;
+
+    return $path.(is_file($file) ? '?v='.filemtime($file) : '');
+}
+
+/**
  * Échappe une valeur pour affichage HTML sécurisé.
  */
 function e(mixed $value): string

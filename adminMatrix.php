@@ -104,6 +104,6 @@
 include(__DIR__ . '/_templates/footer.php');
 ?>
     <script src="js/jquery/jquery.fileupload.js"></script>
-	<script src="js/adminMatrix.js"></script>
+	<script src="<?php echo asset('js/adminMatrix.js'); ?>"></script>
     </body>
 </html>

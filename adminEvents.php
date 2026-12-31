@@ -131,6 +131,6 @@
 include __DIR__.'/_templates/footer.php';
 ?>
 	<script src="_langs/<?php echo session::getInstance()->getLang(); ?>.datepicker.js"></script>
-	<script src="js/adminEvents.js"></script>
+	<script src="<?php echo asset('js/adminEvents.js'); ?>"></script>
     </body>
 </html>

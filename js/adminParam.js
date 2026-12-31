@@ -71,7 +71,7 @@ $(document).ready(function() {
 		var port = $('#oko_json_port').val();
 		var mdp  = $('#oko_json_pwd').val();
 
-		$.get('_include/bin_v4/get_softVersion.php', { ip: ip, port: port, mdp: mdp })
+		$.post('_include/bin_v4/get_softVersion.php', { ip: ip, port: port, mdp: mdp })
 			.done(function(raw) {
 				var json;
 				try { json = (typeof raw === 'string') ? JSON.parse(raw) : raw; } catch(e) { $.growlWarning(lang.error.portNotRespond); return; }

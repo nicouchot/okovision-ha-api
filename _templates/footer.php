@@ -10,6 +10,6 @@
 	<script src="js/highstock/highstock.js"></script>
 	
 	<script src="_langs/<?php echo session::getInstance()->getLang(); ?>.text.js"></script>
-	<script src="js/custom.js"></script> 
+	<script src="<?php echo asset('js/custom.js'); ?>"></script> 
 	
 

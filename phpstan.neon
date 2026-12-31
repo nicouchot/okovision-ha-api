@@ -3,7 +3,6 @@ parameters:
     paths:
         - _include/
     excludePaths:
-        - _include/AutoUpdate.class.php
         - _include/UploadHandler.class.php
     checkMissingIterableValueType: false
     treatPhpDocTypesAsCertain: false

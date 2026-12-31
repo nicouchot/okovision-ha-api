@@ -80,9 +80,6 @@ return [
         'checkUpdate' => static function (): void {
             (new AdminUpdate())->checkUpdate();
         },
-        'makeUpdate' => static function (): void {
-            (new AdminUpdate())->makeUpdate();
-        },
         'getVersion' => static function (): void {
             (new AdminUpdate())->getVersion();
         },

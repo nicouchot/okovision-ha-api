@@ -140,6 +140,6 @@ include __DIR__.'/_templates/footer.php';
 <!--appel des scripts personnels de la page -->
 	<script src="js/jquery/jquery-ui-timepicker-addon.js"></script>
 	<script src="_langs/<?php echo session::getInstance()->getLang(); ?>.datepicker.js"></script>
-	<script src="js/rt_v4.js"></script>
+	<script src="<?php echo asset('js/rt_v4.js'); ?>"></script>
 	</body>
 </html>

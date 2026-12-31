@@ -6,57 +6,24 @@
 /* global lang, $ */
 $(document).ready(function() {
 
-    function checkUpdate() {
-        $.api('GET', 'admin.checkUpdate').done(function(json) {
+    // Vérification en lecture seule : la mise à jour se fait par « git pull » sur le serveur.
+    $.api('GET', 'admin.checkUpdate').done(function(json) {
 
-            $("#inwork-checkupdate").hide();
+        $("#inwork-checkupdate").hide();
 
-            if (json.newVersion) {
-                $.each(json.list, function(key, val) {
-                    //console.log(val);
-                    $('#informations').append(
-                        '<div class="panel panel-default"> \
-    				        <div class="panel-heading">' + val.version + '<br/><small>'+ val.date +'</small> </div> \
-    				        <div class="panel-body"> \
-    				            ' + val.changelog + ' \
-    				        </div> \
-    				    </div>'
-                    );
-                    $("#bt_update").show();
-                });
-
-            }
-            else {
-                $("#bt_update").hide();
-                $('#informations').append(json.information);
-            }
-        });
-    }
-
-    $("#bt_update").click(function() {
-        //console.log('ici');
-        $('#informations').html("");
-        $("#inwork-makeupdate").show();
-
-        $.api('GET', 'admin.makeUpdate').done(function(json) {
-
-            $("#inwork-makeupdate").hide();
-
-            if (json.install) {
-                $.growlValidate(lang.valid.maj);
-                 $.api('GET', 'admin.getVersion').done(function(v) {
-                     $("#version").html(v);
-                 });
-            }
-            else {
-                $('#informations').append(json.information);
-                $.growlErreur(lang.error.maj);
-            }
-            
-            checkUpdate();
-        });
+        if (json.newVersion) {
+            $.each(json.list, function(key, val) {
+                // textes insérés avec .text() : jamais de HTML venant d'un serveur distant
+                var panel = $('<div class="panel panel-default"></div>');
+                var head  = $('<div class="panel-heading"></div>').text(val.version)
+                    .append('<br/>').append($('<small></small>').text(val.date));
+                var body  = $('<div class="panel-body" style="white-space: pre-wrap;"></div>').text(val.changelog);
+                $('#informations').append(panel.append(head, body));
+            });
+        }
+        else {
+            $('#informations').text(json.information);
+        }
     });
-    
-    checkUpdate();
 
 });

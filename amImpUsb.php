@@ -46,6 +46,6 @@ include(__DIR__ . '/_templates/footer.php');
 ?>
 <!--appel des scripts personnels de la page -->
     <script src="js/jquery/jquery.fileupload.js"></script>
-	<script src="js/amImpUsb.js"></script>
+	<script src="<?php echo asset('js/amImpUsb.js'); ?>"></script>
     </body>
 </html>

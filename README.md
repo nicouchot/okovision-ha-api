@@ -92,7 +92,7 @@ Le bouton « Recalculer l'historique » dans **adminParam** sert ensuite à rejo
 
 - Hors consultation (accueil, historique), les actions de l'application exigent une session ouverte.
 - `setup.php` n'est utilisable que pour une première installation : il répond 403 si `config.php` ou `config.json` existe.
-- `migrate_v2.php` et `simu_upgrade.php` : ligne de commande, ou navigateur avec une session ouverte.
+- `migrate_v2.php` et `migrate_v3.php` : ligne de commande, ou navigateur avec une session ouverte.
 - `cron.php` : en appel web, il exige l'en-tête `X-Cron-Token` égal à `CRON_TOKEN` (défini dans `config.php`, généré par `setup.php`). Sur une install existante, ajouter à `config.php` : `DEFINE('CRON_TOKEN', '<valeur aléatoire>');`, puis lancer la tâche planifiée ainsi : `curl -H "X-Cron-Token: <valeur>" "https://<host>/cron.php"`. En ligne de commande (`php cron.php`), aucun jeton n'est requis.
 
 ## Configuration hors du dossier web (v2.7)
@@ -124,6 +124,10 @@ Tous les secrets sont dans `config/` (`secrets.php`, `config.json`). Pour les re
 - Les mots de passe sont hachés (`password_hash`) ; un ancien compte sha1 est converti à sa première connexion réussie.
 - Après 5 échecs en 15 minutes (même identifiant, même adresse IP), la connexion est bloquée 15 minutes. Cette protection demande la table `oko_login_attempt` : ouvrir une fois `migrate_v3.php` en étant connecté (ou `php migrate_v3.php`).
 - Si l'administrateur utilise encore le mot de passe d'installation, la fenêtre de changement s'ouvre à la connexion et rien d'autre n'est autorisé avant le changement (8 caractères minimum).
+
+## Sécurité des requêtes ajax (v2.7)
+
+Chaque requête ajax porte le jeton de session dans l'en-tête `X-CSRF-Token` ; les actions qui modifient quelque chose (réglage chaudière, suppression de mail, import de mail) n'acceptent que POST. Il n'y a plus de mise à jour depuis l'interface : mettre à jour = `git pull` sur le serveur. La page « À propos » indique seulement si une release plus récente est publiée sur GitHub.
 
 ## Licence
 

@@ -105,6 +105,6 @@
 <?php
 include(__DIR__ . '/_templates/footer.php');
 ?>
-	<script src="js/adminSeason.js"></script>
+	<script src="<?php echo asset('js/adminSeason.js'); ?>"></script>
     </body>
 </html>

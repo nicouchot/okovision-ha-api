@@ -3,7 +3,7 @@
 $finder = PhpCsFixer\Finder::create()
     ->in([__DIR__ . '/_include'])
     ->name('*.class.php')
-    ->exclude(['AutoUpdate.class.php', 'UploadHandler.class.php']);
+    ->exclude(['UploadHandler.class.php']);
 
 return (new PhpCsFixer\Config())
     ->setRules([

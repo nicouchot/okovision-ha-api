@@ -105,7 +105,7 @@ $(document).ready(function() {
             return;
         }
 
-        $.get('_include/bin_v4/download_csv.php?list=' + list).done(function(json) {
+        $.post('_include/bin_v4/download_csv.php', { list: list }).done(function(json) {
             if (json && json.success) {
                 $.growlValidate(lang.valid.csvImport);
             } else {
@@ -120,7 +120,7 @@ $(document).ready(function() {
     $("body").on("click", "[id^='del_mail']:button", function() {
         var key = $(this).attr('name');
 
-        $.get('_include/bin_v4/delete_mail.php?list=' + key).done(function(json) {
+        $.post('_include/bin_v4/delete_mail.php', { list: key }).done(function(json) {
             if (json && json.success) {
                 $.growlValidate(lang.valid.delMail);
             } else {

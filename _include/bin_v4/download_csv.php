@@ -18,7 +18,8 @@ require_once 'config.php';
 
 mail::requireLoggedSession();
 
-$listRaw = $_GET['list'] ?? '';
+oko_require_post();
+$listRaw = $_POST['list'] ?? '';
 if ($listRaw === '') {
     mail::errorResponse('missing_param', 'Paramètre list requis');
 }

@@ -495,7 +495,7 @@ $(document).ready(function() {
 		var unit = $("#sensorUnitText").val();
         var newValue = $("#sensorValue").val() * (1 / $("#sensorDivisor").val());
 		
-		$.get( "_include/bin_v4/set_captor.php?id="+id+"&val="+newValue, function( data ) {
+		$.post( "_include/bin_v4/set_captor.php", { id: id, val: newValue }, function( data ) {
 			var retValue = data.split('=');
 			
 			newValue = retValue[1] * $("#sensorDivisor").val();
@@ -523,7 +523,7 @@ $(document).ready(function() {
 		
 		const listChoise = document.getElementById("listChoise");
 		
-		$.get( "_include/bin_v4/set_captor.php?id="+id+"&val="+newValue, function( data ) {
+		$.post( "_include/bin_v4/set_captor.php", { id: id, val: newValue }, function( data ) {
 			var retValue = data.split('=');
 			
 			newValue = retValue[1];

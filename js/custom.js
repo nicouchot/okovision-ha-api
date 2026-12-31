@@ -4,6 +4,11 @@
  * Utilisation commerciale interdite sans mon accord
  ******************************************************/
 /* global lang, Highcharts, sessionToken, $ */
+// Jeton anti-CSRF sur toutes les requêtes ajax de la page (jamais dans l'URL)
+if (typeof sessionToken !== 'undefined') {
+	$.ajaxSetup({ headers: { 'X-CSRF-Token': sessionToken } });
+}
+
 $(document).ready(function() {
 
 	$(".tip").tooltip({
@@ -66,7 +71,7 @@ $(document).ready(function() {
 		tab = typeof tab !== 'undefined' ? tab : {};
 		typeSync = typeof typeSync !== 'undefined' ? typeSync : true;
 
-		urlFinal = 'ajax.php?sid=' + sessionToken + '&' + urlFinal;
+		urlFinal = 'ajax.php?' + urlFinal;
 		//var urlFinal = 'ajax.php?' + urlFinal;
 		var jxhr =  $.ajax({
 			url: urlFinal,

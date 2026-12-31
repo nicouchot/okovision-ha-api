@@ -18,8 +18,12 @@ include_once 'config.php';
 ini_set('display_errors', '0');
 
 set_exception_handler(function(\Throwable $e): void {
+    // Le détail (message, fichier, ligne) reste dans le journal du serveur ; le client
+    // ne reçoit qu'un identifiant à citer pour retrouver l'erreur.
+    $errorId = bin2hex(random_bytes(4));
+    error_log('[okovision ajax '.$errorId.'] '.get_class($e).': '.$e->getMessage().' in '.$e->getFile().':'.$e->getLine());
     header('Content-type: text/json; charset=utf-8');
-    echo json_encode(['response' => false, 'debug' => $e->getMessage().' in '.$e->getFile().':'.$e->getLine()]);
+    echo json_encode(['response' => false, 'error' => 'server_error', 'errorId' => $errorId]);
 });
 
 
@@ -31,8 +35,9 @@ function is_ajax(): bool
 
 function is_valid(): bool
 {
-    return isset($_GET['sid'])
-        && 0 === strcmp(session::getInstance()->getVar('sid'), $_GET['sid']);
+    require_once __DIR__.'/_include/csrf.php';
+
+    return oko_csrf_valid((string) session::getInstance()->getVar('sid'));
 }
 
 if (!is_ajax()) {

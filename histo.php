@@ -134,7 +134,7 @@ include __DIR__.'/_templates/footer.php';
 ?>
 <!--appel des scripts personnels de la page -->
 	
-	<script src="js/histo.js"></script>
+	<script src="<?php echo asset('js/histo.js'); ?>"></script>
 	
 	</body>
 </html>

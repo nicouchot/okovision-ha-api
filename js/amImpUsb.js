@@ -14,7 +14,7 @@ $(document).ready(function() {
 
 	$('#fileupload').fileupload({
 
-		url: 'ajax.php?sid=' + sessionToken + '&type=admin&action=uploadCsv',
+		url: 'ajax.php?type=admin&action=uploadCsv',
 		dataType: 'json',
 		autoUpload: true,
 		acceptFileTypes: /(\.|\/)(csv)$/i,

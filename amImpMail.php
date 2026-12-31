@@ -40,6 +40,6 @@ include_once '_templates/menu.php';
 </div>
 
 <?php include(__DIR__.'/_templates/footer.php'); ?>
-<script src="js/amImpMail.js"></script>
+<script src="<?php echo asset('js/amImpMail.js'); ?>"></script>
 </body>
 </html>

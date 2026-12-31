@@ -20,6 +20,9 @@ if (PHP_SAPI !== 'cli' && ($entryScript === false || dirname($entryScript) === _
         exit;
     }
 
+    require_once __DIR__.'/../csrf.php';
+    oko_csrf_require((string) ($_SESSION['sid'] ?? ''));
+
     session_write_close();
 }
 

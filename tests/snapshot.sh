@@ -7,7 +7,7 @@ mkdir -p "$OUT"; J=$(mktemp)
 MONTHS=("4 2026" "3 2026" "12 2026" "9 2025")
 SID=$(curl -s -c "$J" -m 30 "$BASE/" | grep -o 'sessionToken = "[a-f0-9]*"' | grep -o '[a-f0-9]\{32\}')
 [ -z "$SID" ] && { echo "sid introuvable"; exit 1; }
-call() { name=$1; shift; curl -s -m 60 -b "$J" -G "$BASE/ajax.php" -H 'X-Requested-With: XMLHttpRequest' --data-urlencode "sid=$SID" "$@" > "$OUT/$name.json"; }
+call() { name=$1; shift; curl -s -m 60 -b "$J" -G "$BASE/ajax.php" -H 'X-Requested-With: XMLHttpRequest' -H "X-CSRF-Token: $SID" "$@" > "$OUT/$name.json"; }
 call saisons -d type=admin -d action=getSaisons
 call stock -d type=rendu -d action=getStockStatus
 call cendrier -d type=rendu -d action=getAshtrayStatus

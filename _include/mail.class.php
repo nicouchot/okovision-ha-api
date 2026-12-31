@@ -253,6 +253,9 @@ class mail
             ]);
             exit;
         }
+
+        require_once __DIR__.'/csrf.php';
+        oko_csrf_require((string) session::getInstance()->getVar('sid'));
     }
 
     /**

@@ -41,6 +41,6 @@ include(__DIR__ . '/_templates/footer.php');
 ?>
 <!--appel des scripts personnels de la page -->
     <script src="js/jquery/jquery.fileupload.js"></script>
-	<script src="js/amImpBoiler.js"></script>
+	<script src="<?php echo asset('js/amImpBoiler.js'); ?>"></script>
     </body>
 </html>
