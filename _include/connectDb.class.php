@@ -42,11 +42,10 @@ class connectDb
         return $this->db;
     }
 
-    protected function realEscapeString(string $s): string
-    {
-        return self::getInstance()->getConnection()->real_escape_string($s);
-    }
-
+    /**
+     * Requête STATIQUE uniquement (aucune valeur variable dans le texte SQL) :
+     * toute valeur passe par prepare(), tout identifiant par col().
+     */
     protected function query(string $q): \mysqli_result|bool
     {
         return self::getInstance()->getConnection()->query($q);
@@ -91,16 +90,27 @@ class connectDb
         return $result !== false ? $result : true;
     }
 
-    protected function multi_query(string $q): bool
+    /**
+     * Nom de colonne `col_N` d'oko_historique_full. Un identifiant ne peut pas être lié
+     * comme un paramètre : seul un entier positif est accepté.
+     */
+    protected function col(int|string $n): string
     {
-        return self::getInstance()->getConnection()->multi_query($q);
+        if (!preg_match('/^[0-9]+$/D', (string) $n)) {
+            throw new InvalidArgumentException('Invalid column number');
+        }
+
+        return 'col_'.$n;
     }
 
-    protected function flush_multi_queries(): bool
+    /**
+     * Littéral numérique SQL sûr (coefficient) : valeur convertie en nombre puis formatée.
+     */
+    protected function num(mixed $v): string
     {
-        $con = self::getInstance()->getConnection();
+        $s = rtrim(rtrim(sprintf('%.10F', (float) $v), '0'), '.');
 
-        return $con->next_result() && $con->more_results();
+        return ($s === '' || $s === '-') ? '0' : $s;
     }
 
     private static function getInstance(): self

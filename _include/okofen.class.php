@@ -86,13 +86,13 @@ class okofen extends connectDb
         unset($ob_capteur);
 
         $nbColCsv      = count($capteurs);
-        $startCycleCol = 'col_'.$startCycle['column_oko'];
+        $startCycleCol = $this->col($startCycle['column_oko']);
 
         // Build column list — col_startCycle inséré explicitement à NULL ;
         // recalcStartCycleForDay() recalcule les fronts montants depuis la BDD.
         $colNames = ['jour', 'heure', 'timestamp', $startCycleCol];
         for ($i = 2; $i <= $nbColCsv; ++$i) {
-            $col = 'col_'.$capteurs[$i]['column_oko'];
+            $col = $this->col($capteurs[$i]['column_oko']);
             if ($col === $startCycleCol) {
                 continue; // déjà ajouté — évite "Column specified twice"
             }
@@ -114,18 +114,25 @@ class okofen extends connectDb
                     $jour  = $colCsv[0];
                     $heure = preg_replace('/:[0-9]{2}$/', ':00', $colCsv[1]);
 
+                    // Date et heure du fichier : format strict, sinon la ligne est ignorée
+                    if (!preg_match('/^[0-9]{2}\.[0-9]{2}\.[0-9]{4}$/D', $jour) || !preg_match('/^[0-9]{2}:[0-9]{2}:[0-9]{2}$/D', (string) $heure)) {
+                        $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__.' | ligne '.$ln.' ignorée (date ou heure invalide)');
+                        ++$ln;
+
+                        continue;
+                    }
+
                     // col_startCycle = NULL ; recalcStartCycleForDay() le recalcule
-                    $row = "(STR_TO_DATE('".$jour."','%d.%m.%Y'), '".$heure."',"
-                         . " UNIX_TIMESTAMP(CONCAT(STR_TO_DATE('".$jour."','%d.%m.%Y'),' ','".$heure."')), NULL";
+                    $params = [$jour, $heure, $jour, $heure];
 
                     for ($i = 2; $i <= $nbColCsv; ++$i) {
-                        if ('col_'.$capteurs[$i]['column_oko'] === $startCycleCol) {
+                        if ($this->col($capteurs[$i]['column_oko']) === $startCycleCol) {
                             continue;
                         }
-                        $row .= ', '.$this->cvtDec($colCsv[$i]);
+                        $v        = $this->cvtDec(trim((string) ($colCsv[$i] ?? '')));
+                        $params[] = is_numeric($v) ? $v : null;
                     }
-                    $row .= ')';
-                    $valueRows[] = $row;
+                    $valueRows[] = $params;
                 }
             }
             ++$ln;
@@ -133,11 +140,21 @@ class okofen extends connectDb
         fclose($file);
 
         if (!empty($valueRows)) {
-            $sql = 'INSERT IGNORE INTO oko_historique_full ('.$columnList.') VALUES '.implode(', ', $valueRows);
-            $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | batch INSERT '.count($valueRows).' lignes');
-            if (!$this->query($sql)) {
-                $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__.' | Échec batch INSERT');
-                return false;
+            // Une ligne = 4 colonnes fixes (jour, heure, timestamp, startCycle) + les capteurs ;
+            // lots limités pour rester sous le maximum de paramètres d'une requête préparée.
+            $nbData     = count($colNames) - 4;
+            $rowSql     = "(STR_TO_DATE(?,'%d.%m.%Y'), ?, UNIX_TIMESTAMP(CONCAT(STR_TO_DATE(?,'%d.%m.%Y'),' ',?)), NULL"
+                        . str_repeat(', ?', $nbData).')';
+            $chunkSize  = max(1, intdiv(60000, count($valueRows[0])));
+
+            foreach (array_chunk($valueRows, $chunkSize) as $chunk) {
+                $sql = 'INSERT IGNORE INTO oko_historique_full ('.$columnList.') VALUES '
+                     . implode(', ', array_fill(0, count($chunk), $rowSql));
+                $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | batch INSERT '.count($chunk).' lignes');
+                if (!$this->prepare($sql, array_merge(...$chunk))) {
+                    $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__.' | Échec batch INSERT');
+                    return false;
+                }
             }
         }
 
@@ -157,22 +174,24 @@ class okofen extends connectDb
         $ob_capteur    = new capteur();
         $capteurStatus = $ob_capteur->getByType('status');
         $startCycle    = $ob_capteur->getByType('startCycle');
-        $statusCol     = 'col_'.$capteurStatus['column_oko'];
-        $startCycleCol = 'col_'.$startCycle['column_oko'];
+        $statusCol     = $this->col($capteurStatus['column_oko']);
+        $startCycleCol = $this->col($startCycle['column_oko']);
 
         // Dernier statut connu de la veille (anti-faux-démarrage minuit)
-        $prevR   = $this->query(
+        $prevR   = $this->prepare(
             "SELECT {$statusCol} FROM oko_historique_full
-             WHERE jour = DATE_SUB('{$day}', INTERVAL 1 DAY)
-             ORDER BY heure DESC LIMIT 1"
+             WHERE jour = DATE_SUB(?, INTERVAL 1 DAY)
+             ORDER BY heure DESC LIMIT 1",
+            [$day]
         );
         $prevRow    = ($prevR instanceof \mysqli_result) ? $prevR->fetch_object() : null;
         $prevStatus = $prevRow ? (int) $prevRow->{$statusCol} : 0;
 
         // Lecture chronologique du jour
-        $res = $this->query(
+        $res = $this->prepare(
             "SELECT heure, {$statusCol} FROM oko_historique_full
-             WHERE jour = '{$day}' ORDER BY heure ASC"
+             WHERE jour = ? ORDER BY heure ASC",
+            [$day]
         );
         if (!$res instanceof \mysqli_result) {
             $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__." | Échec lecture données pour {$day}");
@@ -189,12 +208,13 @@ class okofen extends connectDb
         }
 
         // Reset puis marquage des fronts montants
-        $this->query("UPDATE oko_historique_full SET {$startCycleCol} = NULL WHERE jour = '{$day}'");
+        $this->prepare("UPDATE oko_historique_full SET {$startCycleCol} = NULL WHERE jour = ?", [$day]);
         if (!empty($cycleStartHeures)) {
-            $inList = implode("','", $cycleStartHeures);
-            $this->query(
+            $marks = implode(',', array_fill(0, count($cycleStartHeures), '?'));
+            $this->prepare(
                 "UPDATE oko_historique_full SET {$startCycleCol} = 1
-                 WHERE jour = '{$day}' AND heure IN ('{$inList}')"
+                 WHERE jour = ? AND heure IN ({$marks})",
+                array_merge([$day], array_map('strval', $cycleStartHeures))
             );
         }
 
@@ -474,11 +494,12 @@ class okofen extends connectDb
          * On somme conso_kg/conso_kwh/nb_cycle plutôt que de chaîner cumul_kwh
          * du dernier enregistrement connu. Un gap dans oko_resume_day (jour
          * manquant) ou un cumul_* précédent erroné ne se propage plus. */
-        $prevR = $this->query(
-            "SELECT IFNULL(SUM(conso_kg),  0) AS c_kg,
+        $prevR = $this->prepare(
+            'SELECT IFNULL(SUM(conso_kg),  0) AS c_kg,
                     IFNULL(SUM(conso_kwh), 0) AS c_kwh,
                     IFNULL(SUM(nb_cycle),  0) AS c_cycle
-             FROM oko_resume_day WHERE jour < '{$day}'"
+             FROM oko_resume_day WHERE jour < ?',
+            [$day]
         );
         $prev = ($prevR instanceof \mysqli_result) ? $prevR->fetch_object() : null;
 
@@ -487,7 +508,7 @@ class okofen extends connectDb
         $cumulCycle = ($prev ? (int) $prev->c_cycle : 0) + $nbCycle;
 
         /* ── Prix au kg — logique FIFO sur les livraisons PELLET ── */
-        $prixKgR = $this->query(
+        $prixKgR = $this->prepare(
             "SELECT ROUND(e.price / e.quantity, 4) AS prix_kg
              FROM (
                  SELECT e1.price, e1.quantity,
@@ -496,9 +517,10 @@ class okofen extends connectDb
                  FROM oko_silo_events e1
                  WHERE e1.event_type = 'PELLET' AND e1.quantity > 0
              ) e
-             WHERE e.cumul_livraison >= {$cumulKg}
+             WHERE e.cumul_livraison >= ?
              ORDER BY e.cumul_livraison ASC
-             LIMIT 1"
+             LIMIT 1",
+            [(string) $cumulKg]
         );
         $prixKgRow = ($prixKgR instanceof \mysqli_result) ? $prixKgR->fetch_object() : null;
 
@@ -514,19 +536,31 @@ class okofen extends connectDb
         $prixKg       = ($prixKgRow !== null) ? (float) $prixKgRow->prix_kg : null;
         $energieParKg = PCI_PELLET * RENDEMENT_CHAUDIERE / 100;
         $prixKwh      = ($prixKg !== null && $energieParKg > 0) ? round($prixKg / $energieParKg, 4) : null;
-        $prixKgSql    = ($prixKg  !== null) ? $prixKg  : 'NULL';
-        $prixKwhSql   = ($prixKwh !== null) ? $prixKwh : 'NULL';
+
+        // Sans température du jour, aucune synthèse n'est créée (comportement historique :
+        // l'ancienne requête était alors invalide).
+        if ($max->tcExtMax === null || $min->tcExtMin === null) {
+            $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__.' | températures absentes pour le '.$day.' : synthèse non créée');
+
+            return false;
+        }
 
         /* ── INSERT ── */
         $query  = 'INSERT INTO oko_resume_day ';
         $query .= '(jour, tc_ext_max, tc_ext_min, conso_kg, conso_ecs_kg, conso_kwh, ';
         $query .= ' cumul_kg, cumul_kwh, cumul_cycle, prix_kg, prix_kwh, dju, nb_cycle) VALUE ';
-        $query .= "('{$day}', {$max->tcExtMax}, {$min->tcExtMin}, {$consoPellet}, {$consoEcsPellet}, {$consoKwh}, ";
-        $query .= " {$cumulKg}, {$cumulKwh}, {$cumulCycle}, {$prixKgSql}, {$prixKwhSql}, {$dju}, {$nbCycle});";
+        $query .= '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$query);
 
-        if (!$this->query($query)) {
+        $values = [
+            $day, (string) $max->tcExtMax, (string) $min->tcExtMin, (string) $consoPellet, (string) $consoEcsPellet,
+            (string) $consoKwh, (string) $cumulKg, (string) $cumulKwh, (string) $cumulCycle,
+            $prixKg !== null ? (string) $prixKg : null, $prixKwh !== null ? (string) $prixKwh : null,
+            (string) $dju, (string) $nbCycle,
+        ];
+
+        if (!$this->prepare($query, $values)) {
             $this->log->error('Class '.__CLASS__.' | '.__FUNCTION__.' | creation synthèse du '.$day.' impossible');
 
             return false;

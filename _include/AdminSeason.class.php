@@ -57,11 +57,11 @@ class AdminSeason extends connectDb
     {
         $r = [];
 
-        $q = "select count(*) from oko_saisons where date_debut = '".$day."'";
+        $q = 'select count(*) from oko_saisons where date_debut = ?';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result        = $this->query($q);
+        $result        = $this->prepare($q, [$day]);
         $r['response'] = false;
 
         if ($result) {

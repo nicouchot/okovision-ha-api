@@ -180,11 +180,11 @@ class AdminMatrix extends connectDb
 
         $q = 'SELECT a.jour as jour FROM oko_historique_full as a '
            . 'LEFT OUTER JOIN oko_resume_day as b ON a.jour = b.jour '
-           . "WHERE b.jour is NULL AND a.jour <> '".$now."' group by a.jour;";
+           . 'WHERE b.jour is NULL AND a.jour <> ? group by a.jour;';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result     = $this->query($q);
+        $result     = $this->prepare($q, [$now]);
         $r['data']  = [];
 
         if ($result) {
@@ -242,7 +242,6 @@ class AdminMatrix extends connectDb
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | CSV First Line | '.$line);
 
-        $query       = '';
         $positionOko = 2;
         $column      = explode(CSV_SEPARATEUR, $line);
 
@@ -260,32 +259,36 @@ class AdminMatrix extends connectDb
                     $boiler = '';
                 }
 
-                $addColumn = "ALTER TABLE oko_historique_full ADD COLUMN col_{$positionOko} DECIMAL(6,2) NULL DEFAULT NULL;";
-                $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create oko_capteur | '.$addColumn);
-                $query .= $addColumn;
-
-                $q = "INSERT INTO oko_capteur(name,position_column_csv,column_oko, original_name,type,boiler)"
-                   . " VALUE ('".$this->realEscapeString($name)."',{$position},{$positionOko},"
-                   . "'".$this->realEscapeString($title)."','".$this->realEscapeString($type)."','".$this->realEscapeString($boiler)."');";
-
+                $this->addCapteur((string) $name, $position, $positionOko, $title, (string) $type, (string) $boiler);
                 ++$positionOko;
-
-                $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create oko_capteur | '.$q);
-                $query .= $q;
             }
         }
 
         $nbColumnCsv = count($column);
-        $addColumn   = "ALTER TABLE oko_historique_full ADD COLUMN col_{$positionOko} DECIMAL(6,2) NULL DEFAULT NULL;";
+        $addColumn   = 'ALTER TABLE oko_historique_full ADD COLUMN '.$this->col($positionOko).' DECIMAL(6,2) NULL DEFAULT NULL';
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create oko_capteur | '.$addColumn);
-        $query .= $addColumn;
+        $this->query($addColumn);
 
-        $query .= "INSERT INTO oko_capteur(name,position_column_csv,column_oko,original_name,type)"
-               . " VALUES ('Start Cycle',{$nbColumnCsv},{$positionOko},'Start Cycle','startCycle');";
+        $this->prepare(
+            "INSERT INTO oko_capteur(name,position_column_csv,column_oko,original_name,type) VALUES ('Start Cycle',?,?,'Start Cycle','startCycle')",
+            [$nbColumnCsv, $positionOko]
+        );
+    }
 
-        $this->multi_query($query);
-        while ($this->flush_multi_queries()) {
-        }
+    /**
+     * Ajoute la colonne de mesure puis le capteur correspondant. Le nom de colonne est un
+     * identifiant (entier validé), les valeurs sont liées.
+     */
+    private function addCapteur(string $name, int $position, int $columnOko, string $title, string $type, string $boiler): void
+    {
+        $addColumn = 'ALTER TABLE oko_historique_full ADD COLUMN '.$this->col($columnOko).' DECIMAL(6,2) NULL DEFAULT NULL';
+        $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create oko_capteur | '.$addColumn);
+        $this->query($addColumn);
+
+        $this->prepare(
+            'INSERT INTO oko_capteur(name,position_column_csv,column_oko, original_name,type,boiler) VALUE (?,?,?,?,?,?)',
+            [$name, $position, $columnOko, $title, $type, $boiler]
+        );
     }
 
     /**
@@ -304,7 +307,6 @@ class AdminMatrix extends connectDb
         $capteursCsv   = [];
         $lastColumnOko = $c->getLastColumnOko();
 
-        $query  = '';
         $column = explode(CSV_SEPARATEUR, $line);
 
         foreach ($column as $position => $t) {
@@ -314,8 +316,8 @@ class AdminMatrix extends connectDb
 
                 if (array_key_exists($title, $capteurs)) {
                     if ($capteurs[$title]->position_column_csv !== $position) {
-                        $q = 'UPDATE oko_capteur set position_column_csv='.$position.' where id='.$capteurs[$title]->id.';';
-                        $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Update oko_capteur | '.$q);
+                        $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Update oko_capteur | id='.$capteurs[$title]->id.' position='.$position);
+                        $this->prepare('UPDATE oko_capteur set position_column_csv=? where id=?', [$position, (int) $capteurs[$title]->id]);
                     }
                 } else {
                     if (isset($dico[$title])) {
@@ -330,35 +332,19 @@ class AdminMatrix extends connectDb
 
                     ++$lastColumnOko;
 
-                    $addColumn = "ALTER TABLE oko_historique_full ADD COLUMN col_{$lastColumnOko} DECIMAL(6,2) NULL DEFAULT NULL;";
-                    $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create New oko_capteur | '.$addColumn);
-                    $query .= $addColumn;
-
-                    $q = "INSERT INTO oko_capteur(name,position_column_csv,column_oko, original_name,type,boiler)"
-                       . " VALUE ('".$this->realEscapeString($name)."',{$position},{$lastColumnOko},"
-                       . "'".$this->realEscapeString($title)."','".$this->realEscapeString($type)."','".$this->realEscapeString($boiler)."');";
-
-                    $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Create New oko_capteur | '.$q);
+                    $this->addCapteur((string) $name, $position, (int) $lastColumnOko, $title, (string) $type, (string) $boiler);
                 }
-
-                $query .= $q;
             }
         }
 
         $forbidenCapteurs = array_diff_key($capteurs, $capteursCsv);
 
         foreach ($forbidenCapteurs as $t => $position) {
-            $title  = trim($t);
-            $q      = 'UPDATE oko_capteur set position_column_csv=-1 where id='.$capteurs[$title]->id.';';
-            $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Disable oko_capteur | '.$q);
-            $query .= $q;
+            $title = trim($t);
+            $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | Disable oko_capteur | id='.$capteurs[$title]->id);
+            $this->prepare('UPDATE oko_capteur set position_column_csv=-1 where id=?', [(int) $capteurs[$title]->id]);
         }
 
-        $nbColumnCsv = count($column);
-        $query      .= "UPDATE oko_capteur set position_column_csv={$nbColumnCsv} where type = 'startCycle';";
-
-        $this->multi_query($query);
-        while ($this->flush_multi_queries()) {
-        }
+        $this->prepare("UPDATE oko_capteur set position_column_csv=? where type = 'startCycle'", [count($column)]);
     }
 }

@@ -101,9 +101,9 @@ class AdminParam extends connectDb
 
         /* ── 1. Recalcul de conso_kwh ── */
         $this->query(
-            "UPDATE oko_resume_day
-             SET conso_kwh = ROUND(conso_kg * {$pci} * ({$rendement} / 100), 2)
-             WHERE conso_kg IS NOT NULL"
+            'UPDATE oko_resume_day
+             SET conso_kwh = ROUND(conso_kg * '.$this->num($pci).' * ('.$this->num($rendement).' / 100), 2)
+             WHERE conso_kg IS NOT NULL'
         );
 
         /* ── 2. Recalcul des cumulatifs (lecture séquentielle) ── */
@@ -122,10 +122,11 @@ class AdminParam extends connectDb
                 $cumulKg    = round($cumulKg  + (float) ($r->conso_kg  ?? 0), 2);
                 $cumulKwh   = round($cumulKwh + (float) ($r->conso_kwh ?? 0), 2);
                 $cumulCycle = $cumulCycle + (int) ($r->nb_cycle ?? 0);
-                $this->query(
-                    "UPDATE oko_resume_day
-                     SET cumul_kg = {$cumulKg}, cumul_kwh = {$cumulKwh}, cumul_cycle = {$cumulCycle}
-                     WHERE jour = '{$r->jour}'"
+                $this->prepare(
+                    'UPDATE oko_resume_day
+                     SET cumul_kg = ?, cumul_kwh = ?, cumul_cycle = ?
+                     WHERE jour = ?',
+                    [(string) $cumulKg, (string) $cumulKwh, $cumulCycle, (string) $r->jour]
                 );
                 ++$rowsCumul;
             }
@@ -170,11 +171,11 @@ class AdminParam extends connectDb
                     }
                     $prixKwh    = ($prixKg !== null && $energieParKg > 0)
                         ? round($prixKg / $energieParKg, 4) : null;
-                    $prixKwhSql = ($prixKwh !== null) ? $prixKwh : 'NULL';
-                    $this->query(
-                        "UPDATE oko_resume_day
-                         SET prix_kg = {$prixKg}, prix_kwh = {$prixKwhSql}
-                         WHERE jour = '{$r->jour}'"
+                    $this->prepare(
+                        'UPDATE oko_resume_day
+                         SET prix_kg = ?, prix_kwh = ?
+                         WHERE jour = ?',
+                        [$prixKg !== null ? (string) $prixKg : null, $prixKwh !== null ? (string) $prixKwh : null, (string) $r->jour]
                     );
                     ++$rowsPrix;
                 }

@@ -29,17 +29,16 @@ class rendu extends connectDb
 
         $resultat = '';
         $cap = new capteur();
-        $jourSafe = $this->realEscapeString($jour);
 
         if ($result instanceof \mysqli_result) {
             while ($c = $result->fetch_object()) {
                 $capteur = $cap->get((int) $c->id);
 
-                $q = 'SELECT timestamp * 1000 AS timestamp, ROUND((col_'.$capteur['column_oko'].' * '.$c->coeff.'),2) AS value FROM oko_historique_full '
-                     ."WHERE jour = '".$jourSafe."'";
+                $q = 'SELECT timestamp * 1000 AS timestamp, ROUND(('.$this->col($capteur['column_oko']).' * '.$this->num($c->coeff).'),2) AS value FROM oko_historique_full '
+                     .'WHERE jour = ?';
 
                 $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$c->name.' | '.$q);
-                $res = $this->query($q);
+                $res = $this->prepare($q, [$jour]);
 
                 $data = '';
                 if ($res instanceof \mysqli_result) {
@@ -88,9 +87,12 @@ class rendu extends connectDb
         $capteur_vis = $c->getByType('tps_vis');
         $capteur_vis_pause = $c->getByType('tps_vis_pause');
 
+        $params = [$jour];
         $intervalle = '';
         if ($timeStart !== null && $timeEnd !== null) {
-            $intervalle = 'AND timestamp BETWEEN '.(int) $timeStart.' AND '.(int) $timeEnd;
+            $intervalle = 'AND timestamp BETWEEN ? AND ?';
+            $params[] = (int) $timeStart;
+            $params[] = (int) $timeEnd;
         }
 
         $usage = '';
@@ -99,16 +101,17 @@ class rendu extends connectDb
             if ($capteur_ecs === null) {
                 return (object) ['consoPellet' => null];
             }
-            $usage = ' AND a.col_'.$capteur_ecs['column_oko'].' = 1';
+            $usage = ' AND a.'.$this->col($capteur_ecs['column_oko']).' = 1';
         }
 
-        $jourSafe = $this->realEscapeString($jour);
-        $q = 'SELECT ROUND(SUM((1/(a.col_'.$capteur_vis['column_oko'].' + a.col_'.$capteur_vis_pause['column_oko'].')) * a.col_'.$capteur_vis['column_oko'].')*('.$coeff.'),2) AS consoPellet FROM oko_historique_full AS a '
-             ."WHERE a.jour = '".$jourSafe."' ".$usage.' '.$intervalle;
+        $vis = $this->col($capteur_vis['column_oko']);
+        $pause = $this->col($capteur_vis_pause['column_oko']);
+        $q = 'SELECT ROUND(SUM((1/(a.'.$vis.' + a.'.$pause.')) * a.'.$vis.')*('.$this->num($coeff).'),2) AS consoPellet FROM oko_historique_full AS a '
+             .'WHERE a.jour = ? '.$usage.' '.$intervalle;
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, $params);
 
         return ($result instanceof \mysqli_result) ? $result->fetch_object() : (object) ['consoPellet' => null];
     }
@@ -118,18 +121,20 @@ class rendu extends connectDb
         $c = new capteur();
         $capteur = $c->getByType('tc_ext');
 
+        $params = [$jour];
         $intervalle = '';
         if ($timeStart !== null && $timeEnd !== null) {
-            $intervalle = 'AND timestamp BETWEEN '.(int) $timeStart.' AND '.(int) $timeEnd;
+            $intervalle = 'AND timestamp BETWEEN ? AND ?';
+            $params[] = (int) $timeStart;
+            $params[] = (int) $timeEnd;
         }
 
-        $jourSafe = $this->realEscapeString($jour);
-        $q = 'SELECT ROUND(MAX(a.col_'.$capteur['column_oko'].'),2) AS tcExtMax FROM oko_historique_full AS a '
-             ."WHERE a.jour = '".$jourSafe."' ".$intervalle;
+        $q = 'SELECT ROUND(MAX(a.'.$this->col($capteur['column_oko']).'),2) AS tcExtMax FROM oko_historique_full AS a '
+             .'WHERE a.jour = ? '.$intervalle;
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, $params);
 
         return ($result instanceof \mysqli_result) ? $result->fetch_object() : (object) ['tcExtMax' => null];
     }
@@ -139,18 +144,20 @@ class rendu extends connectDb
         $c = new capteur();
         $capteur = $c->getByType('tc_ext');
 
+        $params = [$jour];
         $intervalle = '';
         if ($timeStart !== null && $timeEnd !== null) {
-            $intervalle = 'AND timestamp BETWEEN '.(int) $timeStart.' AND '.(int) $timeEnd;
+            $intervalle = 'AND timestamp BETWEEN ? AND ?';
+            $params[] = (int) $timeStart;
+            $params[] = (int) $timeEnd;
         }
 
-        $jourSafe = $this->realEscapeString($jour);
-        $q = 'SELECT ROUND(MIN(a.col_'.$capteur['column_oko'].'),2) AS tcExtMin FROM oko_historique_full AS a '
-             ."WHERE a.jour = '".$jourSafe."' ".$intervalle;
+        $q = 'SELECT ROUND(MIN(a.'.$this->col($capteur['column_oko']).'),2) AS tcExtMin FROM oko_historique_full AS a '
+             .'WHERE a.jour = ? '.$intervalle;
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, $params);
 
         return ($result instanceof \mysqli_result) ? $result->fetch_object() : (object) ['tcExtMin' => null];
     }
@@ -171,13 +178,12 @@ class rendu extends connectDb
         $c = new capteur();
         $capteur = $c->getByType('startCycle');
 
-        $jourSafe = $this->realEscapeString($jour);
-        $q = 'SELECT SUM(a.col_'.$capteur['column_oko'].') AS nbCycle FROM oko_historique_full AS a '
-             ."WHERE a.jour = '".$jourSafe."'";
+        $q = 'SELECT SUM(a.'.$this->col($capteur['column_oko']).') AS nbCycle FROM oko_historique_full AS a '
+             .'WHERE a.jour = ?';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, [$jour]);
 
         return ($result instanceof \mysqli_result) ? $result->fetch_object() : (object) ['nbCycle' => null];
     }
@@ -188,11 +194,11 @@ class rendu extends connectDb
            . 'SUM(conso_kg) AS consoPellet, SUM(conso_ecs_kg) AS consoEcsPellet, SUM(dju) AS dju, SUM(nb_cycle) AS nbCycle, '
            . 'SUM(conso_kwh) AS consoKwh, ROUND(SUM(conso_kg * prix_kg), 2) AS coutMois '
            . 'FROM oko_resume_day '
-           . 'WHERE MONTH(oko_resume_day.jour) = '.$month.' AND YEAR(oko_resume_day.jour) = '.$year;
+           . 'WHERE MONTH(oko_resume_day.jour) = ? AND YEAR(oko_resume_day.jour) = ?';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, [$month, $year]);
         $r = ($result instanceof \mysqli_result) ? $result->fetch_object() : null;
 
         $this->sendResponse(json_encode([
@@ -296,7 +302,7 @@ class rendu extends connectDb
 
         $where = 'FROM oko_resume_day '
                . 'RIGHT JOIN oko_dateref ON oko_resume_day.jour = oko_dateref.jour '
-               . 'WHERE MONTH(oko_dateref.jour) = '.$month.' AND YEAR(oko_dateref.jour) = '.$year.' '
+               . 'WHERE MONTH(oko_dateref.jour) = ? AND YEAR(oko_dateref.jour) = ? '
                . 'ORDER BY oko_dateref.jour ASC';
 
         $resultat = [];
@@ -305,7 +311,7 @@ class rendu extends connectDb
             $q = 'SELECT '.$colonneSql.' '.$where;
             $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-            $result = $this->query($q);
+            $result = $this->prepare($q, [$month, $year]);
             $data = [];
             if ($result instanceof \mysqli_result) {
                 while ($r = $result->fetch_row()) {
@@ -354,7 +360,7 @@ class rendu extends connectDb
 
         $where = ", DATE_FORMAT(oko_dateref.jour,'%Y-%m-01 00:00:00') FROM oko_saisons, oko_resume_day "
                . 'RIGHT JOIN oko_dateref ON oko_dateref.jour = oko_resume_day.jour '
-               . 'WHERE oko_saisons.id='.$idSaison.' AND oko_dateref.jour BETWEEN oko_saisons.date_debut AND oko_saisons.date_fin '
+               . 'WHERE oko_saisons.id=? AND oko_dateref.jour BETWEEN oko_saisons.date_debut AND oko_saisons.date_fin '
                . 'GROUP BY MONTH(oko_dateref.jour) ORDER BY YEAR(oko_dateref.jour), MONTH(oko_dateref.jour) ASC';
 
         $resultat = '';
@@ -363,7 +369,7 @@ class rendu extends connectDb
             $q = 'SELECT IF(MONTH(oko_dateref.jour) = MONTH(NOW()) AND YEAR(oko_dateref.jour) = YEAR(NOW()), NULL, '.$colonneSql.') '.$where;
             $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-            $result = $this->query($q);
+            $result = $this->prepare($q, [$idSaison]);
             $data = '';
 
             if ($result instanceof \mysqli_result) {
@@ -390,17 +396,17 @@ class rendu extends connectDb
            . "IFNULL(SUM(oko_resume_day.conso_kg),'-') AS conso, "
            . "IFNULL(SUM(oko_resume_day.conso_ecs_kg),'-') AS conso_ecs, "
            . "IFNULL(SUM(oko_resume_day.dju),'-') AS dju, "
-           . 'IFNULL(ROUND(((SUM(oko_resume_day.conso_kg) * 1000) / SUM(oko_resume_day.dju) / '.SURFACE_HOUSE."),2),'-') AS g_dju_m, "
+           . 'IFNULL(ROUND(((SUM(oko_resume_day.conso_kg) * 1000) / SUM(oko_resume_day.dju) / '.$this->num(SURFACE_HOUSE)."),2),'-') AS g_dju_m, "
            . "IFNULL(ROUND(SUM(oko_resume_day.conso_kwh),2),'-') AS conso_kwh, "
            . "IFNULL(ROUND(SUM(oko_resume_day.conso_kg * oko_resume_day.prix_kg),2),0) AS cout "
            . 'FROM oko_saisons, oko_resume_day '
            . 'RIGHT JOIN oko_dateref ON oko_dateref.jour = oko_resume_day.jour '
-           . 'WHERE oko_saisons.id='.$idSaison.' AND oko_dateref.jour BETWEEN oko_saisons.date_debut AND oko_saisons.date_fin '
+           . 'WHERE oko_saisons.id=? AND oko_dateref.jour BETWEEN oko_saisons.date_debut AND oko_saisons.date_fin '
            . 'GROUP BY MONTH(oko_dateref.jour) ORDER BY YEAR(oko_dateref.jour), MONTH(oko_dateref.jour) ASC';
 
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, [$idSaison]);
         $data = [];
 
         if ($result instanceof \mysqli_result) {
@@ -442,23 +448,5 @@ class rendu extends connectDb
     {
         header('Content-type: text/json; charset=utf-8');
         echo (string) $t;
-    }
-
-    private function getDataWithTime(string $q): string
-    {
-        $result = $this->query($q);
-        $data = '';
-
-        if ($result instanceof \mysqli_result) {
-            while ($r = $result->fetch_object()) {
-                if ($r->value !== null) {
-                    $date = new DateTime($r->jour.' '.$r->heure);
-                    $utc = ($date->getTimestamp() + $date->getOffset()) * 1000;
-                    $data .= '['.$utc.','.$r->value.'],';
-                }
-            }
-        }
-
-        return '['.rtrim($data, ',').']';
     }
 }

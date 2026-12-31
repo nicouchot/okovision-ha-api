@@ -21,13 +21,12 @@ class AdminAuth extends connectDb
 
     public function login(string $user, string $pass): void
     {
-        $user = $this->realEscapeString($user);
         $pass = sha1($pass);
 
-        $q = "SELECT count(*) as nb, id, type FROM oko_user WHERE user='{$user}' AND pass='{$pass}' GROUP BY id";
+        $q = 'SELECT count(*) as nb, id, type FROM oko_user WHERE user=? AND pass=? GROUP BY id';
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $result = $this->query($q);
+        $result = $this->prepare($q, [$user, $pass]);
         $r = ['response' => false];
 
         if ($result) {
@@ -56,9 +55,9 @@ class AdminAuth extends connectDb
         $pass   = sha1($pass);
         $userId = session::getInstance()->getVar('userId');
 
-        $q = "UPDATE oko_user SET pass='{$pass}' WHERE id={$userId}";
+        $q = 'UPDATE oko_user SET pass=? WHERE id=?';
         $this->log->debug('Class '.__CLASS__.' | '.__FUNCTION__.' | '.$q);
 
-        $this->sendResponse(['response' => (bool) $this->query($q)]);
+        $this->sendResponse(['response' => (bool) $this->prepare($q, [$pass, (int) $userId])]);
     }
 }

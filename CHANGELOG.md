@@ -2,6 +2,15 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.3 — 2026-12-31 — Requêtes préparées (E5)
+
+- **`connectDb`** : `query()` est réservé aux requêtes statiques ; nouveaux `col()` (identifiant `col_N`, entier positif validé) et `num()` (littéral numérique sûr). `realEscapeString()`, `multi_query()` et `flush_multi_queries()` supprimés.
+- **`rendu.class.php`** : jour, mois, année, saison et bornes horaires liés par `prepare()` ; `getGrapheData`, `getConsoByday`, `getTcMaxByDay`, `getTcMinByDay`, `getNbCycleByDay`, `getIndicByMonth`, `getHistoByMonth`, `getSyntheseSaison`, `getSyntheseSaisonTable`. Méthode privée inutilisée `getDataWithTime()` supprimée.
+- **`okofen.class.php`** : `csv2bdd()` lie toutes les valeurs du CSV (date et heure au format strict, sinon ligne ignorée ; valeur non numérique = NULL ; lots de 60 000 paramètres au plus) ; `recalcStartCycleForDay()`, cumuls et prix FIFO de `insertSyntheseDay()` liés. **Comportement** : sans température du jour, `insertSyntheseDay()` journalise une erreur et renvoie `false` au lieu de lever une exception SQL (avant : requête invalide, cron interrompu).
+- **`AdminAuth`** (connexion, changement de mot de passe), **`AdminSeason::existSaison`**, **`AdminMatrix`** (import de la matrice : une instruction par capteur au lieu d'un `multi_query` ; correction : un capteur dont la position ne change pas ne rejoue plus la requête précédente), **`AdminParam::recalcHistorique`** : requêtes liées.
+- **`tests/sql-guard.sh`** (nouveau) : alerte si une valeur variable apparaît dans du texte SQL. **`tests/snapshot.sh`** (nouveau) : instantané des réponses JSON publiques pour comparer avant/après. `.gitignore` : `tests/` n'est plus ignoré.
+- Vérifié sur le dev : 32 réponses publiques identiques avant et après, y compris après « Recalculer l'historique » ; essais d'injection sans effet.
+
 ## 2.7.0-alpha.2 — 2026-12-31 — Renouvellement des secrets
 
 - **`rotate_secrets.php`** (nouveau, CLI ou session ouverte) : renouvelle `TOKEN`, `CRON_TOKEN` et le mot de passe de l'utilisateur de la base (`SET PASSWORD`, conforme à la politique de mots de passe du serveur) dans `config/secrets.php`, en écriture atomique. Si la base refuse, rien n'est modifié ; si le remplacement du fichier échoue, l'ancien mot de passe est rétabli. Les valeurs ne sont jamais affichées sans l'option `show`.

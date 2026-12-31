@@ -50,6 +50,7 @@ Thumbs.db
 import.csv
 matrice.csv
 /test*
+!/tests/
 _tmp/*.sql
 _tmp/*.txt
 php.ini
