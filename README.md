@@ -129,6 +129,10 @@ Tous les secrets sont dans `config/` (`secrets.php`, `config.json`). Pour les re
 
 Chaque requête ajax porte le jeton de session dans l'en-tête `X-CSRF-Token` ; les actions qui modifient quelque chose (réglage chaudière, suppression de mail, import de mail) n'acceptent que POST. Il n'y a plus de mise à jour depuis l'interface : mettre à jour = `git pull` sur le serveur. La page « À propos » indique seulement si une release plus récente est publiée sur GitHub.
 
+## API Home Assistant (v2.7)
+
+`ha_api.php?action=today|daily|monthly|status|live` alimente l'intégration Home Assistant. Le jeton (12 premiers caractères de `TOKEN`, visibles dans « À propos ») se transmet de préférence dans l'en-tête `X-Okovision-Token` ; le paramètre `?token=` reste toléré le temps de la transition.
+
 ## Licence
 
 Utilisation commerciale interdite sans accord de l'auteur d'origine (Stawen Dronek).

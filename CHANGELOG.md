@@ -2,6 +2,15 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.7 — 2027-01-01 — API Home Assistant et temps réel (phase 6.1 et 6.2)
+
+- **`ha_api.php` sur develop** (jusqu'ici seulement sur la production) : le fichier ne fait plus qu'authentifier et router ; les calculs sont dans **`_include/HaApi.class.php`** (étend `rendu`), avec requêtes préparées et colonnes validées. Actions `today`, `daily`, `monthly`, `status`, `live`, formats de réponse inchangés.
+- **Jeton** : accepté dans l'en-tête **`X-Okovision-Token`** (valeur : 12 premiers caractères de `TOKEN`). `?token=` reste accepté pendant la transition mais est signalé dans le journal PHP, car il apparaît dans les journaux d'accès du serveur.
+- **Changements** : l'en-tête `Access-Control-Allow-Origin: *` n'est plus envoyé (Home Assistant interroge côté serveur, aucun navigateur n'a besoin de lire cette API) ; `Cache-Control: no-store` ajouté.
+- **Vérifié** : 16 appels (toutes actions, dates absentes, invalides, tentative d'injection) donnent exactement la même réponse que le code de la production exécuté sur la même base.
+- **Temps réel** (`test_boiler.php`) : délais bornés (connexion 5 s, total 10 s), réponse acceptée seulement si c'est du JSON exploitable ; la page n'attend plus sans fin une chaudière muette.
+- Reste à faire côté intégration HA (dépôt séparé) : envoyer l'en-tête en plus du paramètre ; publication soumise à validation.
+
 ## 2.7.0-alpha.6 — 2027-01-01 — Exploitation (phase 5)
 
 - `.gitignore` : `.claude/` et `CLAUDE.md` ne sont jamais versionnés.
