@@ -2,6 +2,11 @@
 
 - **Doc** : section « Mise à jour vers v2.5.0 » ajoutée au README. Précise que `migrate_v2.php` doit être lancé une fois sur chaque install existante (sinon `oko_resume_day` n'a pas les colonnes `conso_kwh`, `cumul_*`, `prix_*` → page histo vide et bouton « Recalculer l'historique » qui renvoie « Erreur lors du recalcul »). Précise aussi que `config.php` doit recevoir les deux `DEFINE` `PCI_PELLET` / `RENDEMENT_CHAUDIERE` (cf. `config_sample.php`) — sans quoi `adminParam.php` s'arrête à mi-page (constante indéfinie en PHP 8.x).
 
+## 2.7.0-alpha.6 — 2027-01-01 — Exploitation (phase 5)
+
+- `.gitignore` : `.claude/` et `CLAUDE.md` ne sont jamais versionnés.
+- Déploiement automatique par webhook (hors dépôt) : examiné, **abandonné** par le propriétaire. Constats : en panne depuis décembre (« Host key verification failed » : tirage SSH sans clé GitHub connue) ; le point d'entrée public est protégé par signature HMAC (403 sans elle) et ses journaux ne sont pas servis. À archiver ou supprimer, avec le webhook côté dépôt GitHub. Le déploiement se fait par `git pull` manuel.
+
 ## 2.7.0-alpha.5 — 2026-12-31 — Requêtes, erreurs et mise à jour (phase 4 : M1–M4, M7, M8)
 
 - **M1 – CSRF** : nouveau `_include/csrf.php`. Le jeton de session (`sessionToken`, remis par `header.php`) voyage dans l'en-tête `X-CSRF-Token` (posé par `$.ajaxSetup` dans `custom.js`) et n'est **plus dans l'URL** (`ajax.php?sid=` supprimé, y compris pour l'envoi USB). Exigé par `ajax.php`, par tous les scripts `bin_v4/` et par `mail::requireLoggedSession()`. `set_captor.php`, `delete_mail.php`, `download_csv.php` et `get_softVersion.php` n'acceptent plus que **POST** (405 sinon) ; les appels JS (`rt_v4.js`, `amImpMail.js`, `adminParam.js`) suivent.

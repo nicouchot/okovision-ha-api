@@ -57,3 +57,7 @@ php.ini
 .c9/
 
 
+
+# Fichiers de travail Claude Code (jamais versionnés)
+.claude/
+CLAUDE.md
